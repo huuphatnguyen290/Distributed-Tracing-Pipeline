@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output
+dist/
+build/
+*.tsbuildinfo
+coverage/
+
+# environment
+.env
+.env.local
+.env.*.local
+
+# logs and runtime data
+*.log
+logs/
+.data/
+benchmarks/results/raw/**/*.tmp
+
+# test artifacts
+test-results/
+playwright-report/
+tests/artifacts/
+
+# editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
