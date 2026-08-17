@@ -18,14 +18,21 @@ describe('backoffDelay', () => {
 describe('retryWithBackoff', () => {
   it('returns the first successful result', async () => {
     const op = vi.fn().mockRejectedValueOnce(new Error('boom')).mockResolvedValueOnce('ok');
-    await expect(retryWithBackoff(op, { attempts: 3, baseDelayMs: 1, maxDelayMs: 1 })).resolves.toBe('ok');
+    await expect(
+      retryWithBackoff(op, { attempts: 3, baseDelayMs: 1, maxDelayMs: 1 }),
+    ).resolves.toBe('ok');
     expect(op).toHaveBeenCalledTimes(2);
   });
 
   it('stops immediately on non-retryable errors', async () => {
     const op = vi.fn().mockRejectedValue(new Error('fatal'));
     await expect(
-      retryWithBackoff(op, { attempts: 5, baseDelayMs: 1, maxDelayMs: 1, isRetryable: () => false }),
+      retryWithBackoff(op, {
+        attempts: 5,
+        baseDelayMs: 1,
+        maxDelayMs: 1,
+        isRetryable: () => false,
+      }),
     ).rejects.toBeInstanceOf(RetryExhaustedError);
     expect(op).toHaveBeenCalledTimes(1);
   });

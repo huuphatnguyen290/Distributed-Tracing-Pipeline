@@ -14,7 +14,11 @@ export function loadYamlFile<S extends z.ZodType>(path: string, schema: S): z.in
   return parseConfig(raw, schema, path);
 }
 
-export function parseConfig<S extends z.ZodType>(raw: unknown, schema: S, source = 'config'): z.infer<S> {
+export function parseConfig<S extends z.ZodType>(
+  raw: unknown,
+  schema: S,
+  source = 'config',
+): z.infer<S> {
   const result = schema.safeParse(raw);
   if (!result.success) {
     const issues = result.error.issues.map((issue) => ({
