@@ -1,4 +1,14 @@
 {
   "files": [],
-  "references": [{ "path": "packages/shared" }, { "path": "packages/configuration" }]
+  "references": [
+    {
+      "path": "packages/shared"
+    },
+    {
+      "path": "packages/configuration"
+    },
+    {
+      "path": "packages/service-runtime"
+    }
+  ]
 }
