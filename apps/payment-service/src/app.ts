@@ -49,12 +49,10 @@ export function buildPaymentApp(options: PaymentAppOptions): Service {
     const parsed = authorizationBody.safeParse(request.body);
     if (!parsed.success) {
       // Do not echo the payload back: it contains the payment token.
-      return reply
-        .code(400)
-        .send({
-          error: 'invalid_request',
-          fields: parsed.error.issues.map((i) => i.path.join('.')),
-        });
+      return reply.code(400).send({
+        error: 'invalid_request',
+        fields: parsed.error.issues.map((i) => i.path.join('.')),
+      });
     }
     const body = parsed.data;
 
