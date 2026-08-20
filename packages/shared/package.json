@@ -16,6 +16,7 @@
     "build": "tsc -b"
   },
   "dependencies": {
-    "pino": "^10.4.0"
+    "pino": "^10.4.0",
+    "prom-client": "^15.1.3"
   }
 }
