@@ -18,6 +18,9 @@
     },
     {
       "path": "apps/order-service"
+    },
+    {
+      "path": "apps/api-gateway"
     }
   ]
 }
