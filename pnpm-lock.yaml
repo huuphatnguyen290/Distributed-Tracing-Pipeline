@@ -215,6 +215,9 @@ importers:
 
   apps/api-gateway:
     dependencies:
+      '@opentelemetry/api':
+        specifier: ^1.10.0
+        version: 1.10.0
       '@tracepulse/configuration':
         specifier: workspace:*
         version: link:../../packages/configuration
@@ -224,6 +227,9 @@ importers:
       '@tracepulse/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@tracepulse/telemetry':
+        specifier: workspace:*
+        version: link:../../packages/telemetry
       fastify:
         specifier: ^5.12.8
         version: 5.12.8
@@ -233,6 +239,9 @@ importers:
 
   apps/inventory-service:
     dependencies:
+      '@opentelemetry/api':
+        specifier: ^1.10.0
+        version: 1.10.0
       '@tracepulse/configuration':
         specifier: workspace:*
         version: link:../../packages/configuration
@@ -242,6 +251,9 @@ importers:
       '@tracepulse/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@tracepulse/telemetry':
+        specifier: workspace:*
+        version: link:../../packages/telemetry
       fastify:
         specifier: ^5.12.8
         version: 5.12.8
@@ -251,6 +263,9 @@ importers:
 
   apps/order-service:
     dependencies:
+      '@opentelemetry/api':
+        specifier: ^1.10.0
+        version: 1.10.0
       '@tracepulse/configuration':
         specifier: workspace:*
         version: link:../../packages/configuration
@@ -260,6 +275,9 @@ importers:
       '@tracepulse/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@tracepulse/telemetry':
+        specifier: workspace:*
+        version: link:../../packages/telemetry
       fastify:
         specifier: ^5.12.8
         version: 5.12.8
@@ -269,6 +287,9 @@ importers:
 
   apps/payment-service:
     dependencies:
+      '@opentelemetry/api':
+        specifier: ^1.10.0
+        version: 1.10.0
       '@tracepulse/configuration':
         specifier: workspace:*
         version: link:../../packages/configuration
@@ -278,6 +299,9 @@ importers:
       '@tracepulse/shared':
         specifier: workspace:*
         version: link:../../packages/shared
+      '@tracepulse/telemetry':
+        specifier: workspace:*
+        version: link:../../packages/telemetry
       fastify:
         specifier: ^5.12.8
         version: 5.12.8
@@ -296,6 +320,9 @@ importers:
 
   packages/service-runtime:
     dependencies:
+      '@opentelemetry/api':
+        specifier: ^1.10.0
+        version: 1.10.0
       '@tracepulse/configuration':
         specifier: workspace:*
         version: link:../configuration
