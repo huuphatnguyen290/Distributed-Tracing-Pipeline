@@ -11,7 +11,6 @@ import type { SpanProcessor } from '@opentelemetry/sdk-trace';
 import { ATTR_SERVICE_NAME, ATTR_SERVICE_VERSION } from '@opentelemetry/semantic-conventions';
 import { loadEnv, telemetryEnvSchema } from '@tracepulse/configuration';
 import type { TelemetryEnv } from '@tracepulse/configuration';
-import { createLogger } from '@tracepulse/shared';
 import { SpanAuditProcessor } from './audit.js';
 import {
   CountingSpanExporter,
@@ -19,6 +18,7 @@ import {
   installDiagLogger,
   sdkMetrics,
 } from './export-metrics.js';
+import { BaggageAttributesProcessor } from './baggage.js';
 import { RedactionSpanProcessor } from './redaction.js';
 import { buildSampler } from './sampler.js';
 
@@ -46,7 +46,7 @@ export function startTelemetry(options: TelemetryOptions): TelemetryHandle {
   const env = options.env ?? loadEnv(telemetryEnvSchema);
   if (!env.OTEL_ENABLED) return { enabled: false, shutdown: async () => {} };
 
-  installDiagLogger(createLogger({ service: options.serviceName, level: 'warn' }));
+  installDiagLogger(options.serviceName);
 
   const exporter = new CountingSpanExporter(
     new OTLPTraceExporter({
@@ -58,6 +58,7 @@ export function startTelemetry(options: TelemetryOptions): TelemetryHandle {
   // Order matters: redaction mutates the span while it is still writable,
   // the audit processor records the span before it is queued for export.
   const spanProcessors: SpanProcessor[] = [
+    new BaggageAttributesProcessor(),
     new RedactionSpanProcessor(),
     new CountingSpanProcessor(),
   ];
