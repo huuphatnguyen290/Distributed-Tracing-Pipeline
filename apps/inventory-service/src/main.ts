@@ -1,3 +1,4 @@
+import { telemetry } from './instrumentation.js';
 import { z } from 'zod';
 import { loadEnv, port, serviceEnvSchema } from '@tracepulse/configuration';
 import { applyBaseline, baselineEnvSchema, runService } from '@tracepulse/service-runtime';
@@ -34,6 +35,7 @@ const { service } = buildInventoryApp({
 });
 
 applyBaseline(service.faults, env, '/inventory');
+service.onShutdown(() => telemetry.shutdown());
 runService(service, env.PORT, env.HOST).catch((error: unknown) => {
   service.logger.fatal({ err: error }, 'failed to start');
   process.exit(1);
