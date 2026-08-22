@@ -1,4 +1,4 @@
-import pino from 'pino';
+import type pinoFactory from 'pino';
 import type { Logger, LoggerOptions } from 'pino';
 
 export type { Logger } from 'pino';
@@ -27,6 +27,10 @@ export interface CreateLoggerOptions {
 }
 
 export function createLogger(options: CreateLoggerOptions): Logger {
+  // Required lazily so OpenTelemetry (started first in each service) can patch
+  // pino and inject trace_id/span_id into log lines.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const pino = require('pino') as typeof pinoFactory;
   const config: LoggerOptions = {
     level: options.level ?? 'info',
     base: { service: options.service, ...options.base },
