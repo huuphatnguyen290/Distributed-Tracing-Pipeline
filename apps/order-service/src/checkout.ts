@@ -165,7 +165,9 @@ export async function runCheckout(
     );
   }
 
-  return finish(deps, order, request, 'confirmed', undefined, 201);
+  return step('complete-checkout', async () =>
+    finish(deps, order, request, 'confirmed', undefined, 201),
+  );
 }
 
 async function callWithRetry<T>(
