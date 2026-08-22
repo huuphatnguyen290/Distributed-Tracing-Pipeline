@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { createService, DownstreamError, ServiceClient } from '@tracepulse/service-runtime';
 import type { FastifyReply } from 'fastify';
+import { withBaggage } from '@tracepulse/telemetry';
 import type { Service, ServiceOptions } from '@tracepulse/service-runtime';
 
 const checkoutBody = z.object({
@@ -54,13 +55,22 @@ export function buildGatewayApp(options: GatewayOptions): Service {
       return reply.code(400).send({ error: 'invalid_request', fields });
     }
 
+    // Propagate the caller channel (web, mobile, loadgen) to every downstream span.
+    const channelHeader = request.headers['x-client-channel'];
+    const channel = typeof channelHeader === 'string' ? channelHeader : 'web';
+
     try {
-      const result = await orders.request<Record<string, unknown>>({
-        method: 'POST',
-        path: '/orders',
-        body: { ...body.data, ...(idempotencyKey.data && { idempotencyKey: idempotencyKey.data }) },
-        timeoutMs: options.orderTimeoutMs,
-      });
+      const result = await withBaggage('client.channel', channel, () =>
+        orders.request<Record<string, unknown>>({
+          method: 'POST',
+          path: '/orders',
+          body: {
+            ...body.data,
+            ...(idempotencyKey.data && { idempotencyKey: idempotencyKey.data }),
+          },
+          timeoutMs: options.orderTimeoutMs,
+        }),
+      );
       return reply.code(result.statusCode).send(toPublicOrder(result.body));
     } catch (error) {
       return sendDownstreamFailure(reply, error);
