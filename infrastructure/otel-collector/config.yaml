@@ -1,0 +1,97 @@
+# OpenTelemetry Collector (contrib 0.166.0): OTLP in, Kafka out.
+#
+# Durability chain: services -> OTLP -> memory_limiter -> batch -> kafka exporter
+# whose sending queue is persisted to disk (file_storage), so spans accepted by
+# the collector survive a collector restart and a Kafka outage up to the queue
+# size. When the queue is full the exporter rejects new data and the drop is
+# visible in otelcol_exporter_enqueue_failed_spans; nothing is discarded silently.
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+  file_storage/queue:
+    directory: /var/lib/otelcol/queue
+    create_directory: true
+    timeout: 2s
+    compaction:
+      on_start: true
+      on_rebound: true
+      directory: /var/lib/otelcol/queue
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  # Refuse data (receivers return a retryable error to the SDK) before the
+  # process runs out of memory. Must be first in the pipeline.
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: ${env:OTELCOL_MEMORY_LIMIT_MIB:-400}
+    spike_limit_mib: ${env:OTELCOL_MEMORY_SPIKE_MIB:-100}
+  batch:
+    send_batch_size: 1024
+    send_batch_max_size: 2048
+    # Short timeout: alert latency matters more than a few extra Kafka records.
+    timeout: 200ms
+  # Defence in depth; the SDK already redacts before export.
+  attributes/redact:
+    actions:
+      - key: http.request.header.authorization
+        action: delete
+      - key: http.request.header.cookie
+        action: delete
+      - key: payment.token
+        action: delete
+
+exporters:
+  kafka:
+    brokers: ${env:KAFKA_BROKERS}
+    client_id: otel-collector
+    protocol_version: 3.7.0
+    traces:
+      topic: ${env:KAFKA_TRACES_TOPIC:-telemetry.traces.raw}
+      # One record per trace ID, keyed by trace ID: spans of a trace land on
+      # the same partition (see docs/KAFKA_PIPELINE.md).
+      encoding: otlp_proto
+    partition_traces_by_id: true
+    producer:
+      # Wait for all in-sync replicas (acks=all); with min.insync.replicas=2 in
+      # the benchmark cluster an ack means two brokers have the record.
+      required_acks: -1
+      compression: lz4
+      max_message_bytes: 4000000
+    timeout: 10s
+    retry_on_failure:
+      enabled: true
+      initial_interval: 250ms
+      max_interval: 5s
+      max_elapsed_time: 300s
+    sending_queue:
+      enabled: true
+      num_consumers: 8
+      queue_size: ${env:OTELCOL_QUEUE_SIZE:-50000}
+      storage: file_storage/queue
+
+service:
+  extensions: [health_check, file_storage/queue]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/redact, batch]
+      exporters: [kafka]
+  telemetry:
+    logs:
+      level: info
+    metrics:
+      level: detailed
+      readers:
+        - pull:
+            exporter:
+              prometheus:
+                host: 0.0.0.0
+                port: 8888
