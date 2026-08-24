@@ -24,6 +24,9 @@
     },
     {
       "path": "packages/telemetry"
+    },
+    {
+      "path": "packages/span-schema"
     }
   ]
 }
