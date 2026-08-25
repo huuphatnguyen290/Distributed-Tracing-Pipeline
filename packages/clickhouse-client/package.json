@@ -1,0 +1,24 @@
+{
+  "name": "@tracepulse/clickhouse-client",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "tracepulse-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@clickhouse/client": "^1.25.0",
+    "@tracepulse/configuration": "workspace:*",
+    "@tracepulse/shared": "workspace:*",
+    "@tracepulse/span-schema": "workspace:*"
+  }
+}
