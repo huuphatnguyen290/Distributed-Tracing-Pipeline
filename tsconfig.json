@@ -33,6 +33,9 @@
     },
     {
       "path": "apps/span-consumer"
+    },
+    {
+      "path": "packages/trace-reconstruction"
     }
   ]
 }
