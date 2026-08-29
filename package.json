@@ -29,6 +29,7 @@
     "@tracepulse/configuration": "workspace:*",
     "@tracepulse/shared": "workspace:*",
     "@tracepulse/span-schema": "workspace:*",
+    "@tracepulse/trace-reconstruction": "workspace:*",
     "@types/node": "^24.19.4",
     "eslint": "^10.16.0",
     "globals": "^17.15.0",
