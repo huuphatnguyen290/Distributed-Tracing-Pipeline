@@ -36,6 +36,9 @@
     },
     {
       "path": "packages/trace-reconstruction"
+    },
+    {
+      "path": "packages/slo-calculator"
     }
   ]
 }
