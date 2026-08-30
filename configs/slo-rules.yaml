@@ -1,0 +1,82 @@
+# Service-level objectives and alerting policy evaluated by the SLO engine.
+# See docs/SLO_AND_ERROR_BUDGETS.md for the SLI policy and threshold rationale.
+#
+# Availability SLI: good / eligible inbound requests (SERVER spans).
+#   bad  = HTTP 5xx, or span status ERROR without any HTTP response
+#   good = everything else, including 4xx business outcomes (e.g. unknown SKU)
+
+slos:
+  # System-wide checkout availability, measured at the gateway's external
+  # boundary: what a customer experiences.
+  - name: checkout-availability
+    description: Checkout requests that do not fail with a server error
+    service: api-gateway
+    route: /api/checkout
+    rootOnly: true
+    type: availability
+    objective: 0.999
+    period: 30d
+
+  - name: checkout-latency
+    description: Checkout requests completing within 300 ms
+    service: api-gateway
+    route: /api/checkout
+    rootOnly: true
+    type: latency
+    thresholdMs: 300
+    objective: 0.99
+    period: 30d
+
+  # Per-service availability, measured on each service's own inbound requests.
+  - name: order-availability
+    service: order-service
+    type: availability
+    objective: 0.999
+    period: 30d
+
+  - name: payment-availability
+    service: payment-service
+    type: availability
+    objective: 0.999
+    period: 30d
+
+  - name: inventory-availability
+    service: inventory-service
+    type: availability
+    objective: 0.999
+    period: 30d
+
+alerting:
+  # Fast detection of severe breaches. 20x burn over 30 s against a 99.9%
+  # objective means >2% of requests failing; 50 requests keeps a single
+  # failure in a quiet window from paging, and two consecutive evaluations
+  # (5 s apart) filter one-off spikes.
+  fastAlert:
+    evaluationIntervalSeconds: 5
+    shortWindowSeconds: 30
+    burnRateThreshold: 20
+    minimumRequests: 50
+    requiredConsecutiveEvaluations: 2
+
+  # Multi-window, multi-burn-rate rules (both windows must exceed the burn
+  # rate). Budget spent before firing = burnRate x longWindow / period:
+  #   critical: 14.4 x 1h  / 30d = 2%
+  #   high:     6    x 6h  / 30d = 5%
+  #   warning:  3    x 24h / 30d = 10%
+  alerts:
+    - severity: critical
+      longWindow: 1h
+      shortWindow: 5m
+      burnRateThreshold: 14.4
+    - severity: high
+      longWindow: 6h
+      shortWindow: 30m
+      burnRateThreshold: 6
+    - severity: warning
+      longWindow: 24h
+      shortWindow: 2h
+      burnRateThreshold: 3
+
+  resolveAfterEvaluations: 6
+  cooldownSeconds: 300
+  maxTelemetryStalenessSeconds: 60
