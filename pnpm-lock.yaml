@@ -206,6 +206,9 @@ importers:
       '@tracepulse/shared':
         specifier: workspace:*
         version: link:packages/shared
+      '@tracepulse/slo-calculator':
+        specifier: workspace:*
+        version: link:packages/slo-calculator
       '@tracepulse/span-schema':
         specifier: workspace:*
         version: link:packages/span-schema
@@ -332,6 +335,36 @@ importers:
       fastify:
         specifier: ^5.12.8
         version: 5.12.8
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
+  apps/slo-engine:
+    dependencies:
+      '@platformatic/kafka':
+        specifier: ^2.20.0
+        version: 2.20.0
+      '@tracepulse/alert-rules':
+        specifier: workspace:*
+        version: link:../../packages/alert-rules
+      '@tracepulse/clickhouse-client':
+        specifier: workspace:*
+        version: link:../../packages/clickhouse-client
+      '@tracepulse/configuration':
+        specifier: workspace:*
+        version: link:../../packages/configuration
+      '@tracepulse/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      '@tracepulse/slo-calculator':
+        specifier: workspace:*
+        version: link:../../packages/slo-calculator
+      fastify:
+        specifier: ^5.12.8
+        version: 5.12.8
+      prom-client:
+        specifier: ^15.1.3
+        version: 15.1.3
       zod:
         specifier: ^4.6.7
         version: 4.6.7
