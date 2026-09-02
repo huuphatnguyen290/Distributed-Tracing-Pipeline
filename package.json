@@ -28,6 +28,7 @@
     "@tracepulse/clickhouse-client": "workspace:*",
     "@tracepulse/configuration": "workspace:*",
     "@tracepulse/shared": "workspace:*",
+    "@tracepulse/slo-calculator": "workspace:*",
     "@tracepulse/span-schema": "workspace:*",
     "@tracepulse/trace-reconstruction": "workspace:*",
     "@types/node": "^24.19.4",

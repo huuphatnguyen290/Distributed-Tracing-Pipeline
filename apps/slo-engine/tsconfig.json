@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../../packages/shared" },
+    { "path": "../../packages/configuration" },
+    { "path": "../../packages/clickhouse-client" },
+    { "path": "../../packages/slo-calculator" },
+    { "path": "../../packages/alert-rules" }
+  ]
+}
