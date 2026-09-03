@@ -45,6 +45,9 @@
     },
     {
       "path": "apps/slo-engine"
+    },
+    {
+      "path": "apps/alert-service"
     }
   ]
 }

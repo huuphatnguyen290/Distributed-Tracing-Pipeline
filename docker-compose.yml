@@ -181,6 +181,29 @@ services:
       - '127.0.0.1:4200:4200'
     healthcheck: *healthcheck
 
+  alert-service:
+    <<: *node-service
+    build:
+      <<: *build
+      args: { APP: alert-service }
+    image: tracepulse/alert-service:dev
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      PORT: 4300
+      KAFKA_BROKERS: kafka:9092
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_DATABASE: ${CLICKHOUSE_DATABASE:-tracepulse}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-tracepulse}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-tracepulse}
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
+      PAGERDUTY_ROUTING_KEY: ${PAGERDUTY_ROUTING_KEY:-}
+      ALERTMANAGER_URL: ${ALERTMANAGER_URL:-}
+    depends_on:
+      kafka-init: { condition: service_completed_successfully }
+      clickhouse-migrate: { condition: service_completed_successfully }
+    healthcheck: *healthcheck
+
   # The collector image runs as uid 10001; give it ownership of its queue volume.
   otelcol-volume-init:
     image: busybox:1.37
