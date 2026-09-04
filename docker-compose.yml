@@ -5,7 +5,6 @@ name: tracepulse
 
 x-node-service: &node-service
   restart: unless-stopped
-  init: true
   stop_grace_period: 15s
   deploy:
     resources:
@@ -195,13 +194,29 @@ services:
       CLICKHOUSE_DATABASE: ${CLICKHOUSE_DATABASE:-tracepulse}
       CLICKHOUSE_USER: ${CLICKHOUSE_USER:-tracepulse}
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-tracepulse}
-      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+      ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-http://webhook-receiver:4900/webhooks/alerts}
       DISCORD_WEBHOOK_URL: ${DISCORD_WEBHOOK_URL:-}
       PAGERDUTY_ROUTING_KEY: ${PAGERDUTY_ROUTING_KEY:-}
       ALERTMANAGER_URL: ${ALERTMANAGER_URL:-}
     depends_on:
       kafka-init: { condition: service_completed_successfully }
       clickhouse-migrate: { condition: service_completed_successfully }
+    healthcheck: *healthcheck
+
+  # Local notification destination: records when each alert actually arrived.
+  webhook-receiver:
+    <<: *node-service
+    build:
+      <<: *build
+      args: { APP: webhook-receiver }
+    image: tracepulse/webhook-receiver:dev
+    environment:
+      PORT: 4900
+      RECEIPTS_FILE: /data/receipts.jsonl
+    volumes:
+      - webhook-receipts:/data
+    ports:
+      - '127.0.0.1:4900:4900'
     healthcheck: *healthcheck
 
   # The collector image runs as uid 10001; give it ownership of its queue volume.
@@ -297,6 +312,7 @@ services:
     healthcheck: *healthcheck
 
 volumes:
+  webhook-receipts:
   kafka-data:
   otelcol-queue:
   clickhouse-data:

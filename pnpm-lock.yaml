@@ -420,6 +420,21 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  apps/webhook-receiver:
+    dependencies:
+      '@tracepulse/configuration':
+        specifier: workspace:*
+        version: link:../../packages/configuration
+      '@tracepulse/shared':
+        specifier: workspace:*
+        version: link:../../packages/shared
+      fastify:
+        specifier: ^5.12.8
+        version: 5.12.8
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
+
   packages/alert-rules:
     dependencies:
       '@tracepulse/slo-calculator':

@@ -48,6 +48,9 @@
     },
     {
       "path": "apps/alert-service"
+    },
+    {
+      "path": "apps/webhook-receiver"
     }
   ]
 }

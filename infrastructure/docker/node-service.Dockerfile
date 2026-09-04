@@ -21,7 +21,9 @@ FROM ${NODE_IMAGE} AS runtime
 ARG APP
 ENV NODE_ENV=production
 WORKDIR /app
-RUN apk add --no-cache tini wget
+# /data belongs to the runtime user so named volumes mounted there are writable.
+RUN apk add --no-cache tini wget \
+    && mkdir -p /data && chown node:node /data
 COPY --from=build --chown=node:node /out ./
 USER node
 ENTRYPOINT ["/sbin/tini", "--"]
