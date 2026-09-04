@@ -62,3 +62,15 @@ describe('webhook receiver', () => {
     ).toHaveLength(0);
   });
 });
+
+describe('webhook receiver persistence', () => {
+  it('does not record a receipt it failed to persist', async () => {
+    const app = buildReceiver({
+      receiptsFile: join(tmpdir(), 'missing-dir', 'nope', 'receipts.jsonl'),
+    });
+    const failed = await app.inject({ method: 'POST', url: '/webhooks/alerts', payload: alert });
+    expect(failed.statusCode).toBe(500);
+    const list = (await app.inject({ url: '/receipts' })).json() as { receipts: unknown[] };
+    expect(list.receipts).toHaveLength(0);
+  });
+});

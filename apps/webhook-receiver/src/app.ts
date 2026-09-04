@@ -73,10 +73,12 @@ export function buildReceiver(options: ReceiverOptions = {}): FastifyInstance {
       sentAt: body.sentAt ?? null,
       deliveries: 1,
     };
-    receipts.set(body.eventId, receipt);
-    if (receipts.size > max) receipts.delete(receipts.keys().next().value!);
+    // Persist before acknowledging: if the write fails the sender retries, and
+    // that retry must count as the first receipt, not a duplicate.
     if (options.receiptsFile)
       await appendFile(options.receiptsFile, `${JSON.stringify(receipt)}\n`);
+    receipts.set(body.eventId, receipt);
+    if (receipts.size > max) receipts.delete(receipts.keys().next().value!);
     return reply.code(202).send({ status: 'received', eventId: body.eventId, receivedAt });
   });
 
