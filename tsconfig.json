@@ -51,6 +51,9 @@
     },
     {
       "path": "apps/webhook-receiver"
+    },
+    {
+      "path": "apps/observability-api"
     }
   ]
 }
