@@ -14,10 +14,10 @@ export interface ScrapeTarget {
 
 /** Counters and gauges kept per snapshot: [key, metric name, label filter]. */
 const TRACKED: Array<[string, string, Record<string, string>?]> = [
-  ['collector.accepted', 'otelcol_receiver_accepted_spans_total'],
-  ['collector.refused', 'otelcol_receiver_refused_spans_total'],
-  ['collector.sent', 'otelcol_exporter_sent_spans_total'],
-  ['collector.sendFailed', 'otelcol_exporter_send_failed_spans_total'],
+  ['collector.accepted', 'otelcol_receiver_accepted_spans'],
+  ['collector.refused', 'otelcol_receiver_refused_spans'],
+  ['collector.sent', 'otelcol_exporter_sent_spans'],
+  ['collector.sendFailed', 'otelcol_exporter_send_failed_spans'],
   ['collector.queueSize', 'otelcol_exporter_queue_size'],
   ['collector.queueCapacity', 'otelcol_exporter_queue_capacity'],
   ['consumer.records', 'consumer_records_received_total'],
@@ -89,7 +89,9 @@ export class PipelineSampler {
       }),
     );
     const values: Record<string, number | null> = {};
-    for (const [key, name, where] of TRACKED) values[key] = sum(samples, name, where);
+    // Collector releases differ on whether counters carry the _total suffix.
+    for (const [key, name, where] of TRACKED)
+      values[key] = sum(samples, name, where) ?? sum(samples, `${name}_total`, where);
     const buckets = new Map<number, number>();
     for (const s of samples) {
       if (s.name !== LATENCY_HISTOGRAM) continue;
