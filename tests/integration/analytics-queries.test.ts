@@ -225,6 +225,8 @@ describe('analytics queries over duplicated telemetry', () => {
   it('searches traces by status, duration and service with exact span counts', async () => {
     const errors = await searchTraces(ch.client, { range, status: 'error' });
     expect(errors.total).toBe(1);
+    // ISO 8601 with milliseconds, so browsers do not read it as local time.
+    expect(errors.traces[0]?.startTime).toMatch(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/);
     expect(errors.traces[0]).toMatchObject({
       traceId: failedTraceId,
       spanCount: 7,
