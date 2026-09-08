@@ -1,5 +1,5 @@
 import type { ClickHouseClient } from '@clickhouse/client';
-import { rangeParams, select } from './query.js';
+import { isoTime, rangeParams, select } from './query.js';
 import type { TimeRange } from './query.js';
 
 /**
@@ -43,8 +43,6 @@ interface IncidentRow {
   updated_at: string;
 }
 
-/** ClickHouse DateTime64 text ('2026-01-01 10:00:00.000') to ISO 8601. */
-export const isoTime = (value: string): string => `${value.replace(' ', 'T')}Z`;
 const isoOrNull = (value: string | null): string | null => (value ? isoTime(value) : null);
 
 const toIncident = (r: IncidentRow): Incident => ({
