@@ -17,6 +17,12 @@ function rateBetween(a: Snapshot, b: Snapshot, key: string): number | null {
   return delta / ((b.at - a.at) / 1000);
 }
 
+/** Window for the stored-span count: recent enough to stay cheap. */
+const STORED_WINDOW_MS = 15 * 60_000;
+
+const sumOrNull = (...values: Array<number | null>): number | null =>
+  values.every((x) => x === null) ? null : values.reduce<number>((n, x) => n + (x ?? 0), 0);
+
 export function registerPipelineRoutes(routes: RouteRegistry, deps: ApiDeps): void {
   const { sampler } = deps;
 
@@ -29,9 +35,13 @@ export function registerPipelineRoutes(routes: RouteRegistry, deps: ApiDeps): vo
     handler: async ({ query }) => {
       const windowMs = query.window * 1000;
       const latest = sampler.latest();
-      const [consumers, freshness] = await Promise.all([
+      const now = Date.now();
+      const [consumers, freshness, stored] = await Promise.all([
         deps.upstream.consumerStatus(),
         deps.analytics.freshness().catch(() => null),
+        deps.analytics
+          .storedSpans({ from: new Date(now - STORED_WINDOW_MS), to: new Date(now) })
+          .catch(() => null),
       ]);
       const v = (key: string) => latest?.values[key] ?? null;
       const rate = (key: string) => sampler.rate(key, windowMs);
@@ -49,11 +59,17 @@ export function registerPipelineRoutes(routes: RouteRegistry, deps: ApiDeps): vo
         },
         consumer: {
           recordsPerSecond: rate('consumer.records'),
+          decodedPerSecond: rate('consumer.decoded'),
           persistedPerSecond: rate('consumer.persisted'),
           rejectedPerSecond: rate('consumer.rejected'),
           deadLetteredPerSecond: rate('consumer.deadLettered'),
           duplicatesInBatchPerSecond: rate('consumer.duplicatesInBatch'),
           insertFailuresPerSecond: rate('consumer.insertFailures'),
+          // Every failed or rejected insert attempt is retried (whole, or bisected on data errors).
+          insertRetriesPerSecond: sumOrNull(
+            rate('consumer.insertFailures'),
+            rate('consumer.insertDataErrors'),
+          ),
           lag: v('consumer.lag'),
           bufferedSpans: v('consumer.buffered'),
           paused: (v('consumer.paused') ?? 0) > 0,
@@ -67,6 +83,21 @@ export function registerPipelineRoutes(routes: RouteRegistry, deps: ApiDeps): vo
           spansPersisted: v('consumer.persisted'),
           spansDeadLettered: v('consumer.deadLettered'),
           spansRejected: v('consumer.rejected'),
+          spansExported: v('collector.sent'),
+          spansRefused: v('collector.refused'),
+          recordsReceived: v('consumer.records'),
+          spansDecoded: v('consumer.decoded'),
+          duplicatesInBatch: v('consumer.duplicatesInBatch'),
+          redeliveredSkipped: v('consumer.redeliveredSkipped'),
+          insertFailures: v('consumer.insertFailures'),
+          insertRetries: sumOrNull(v('consumer.insertFailures'), v('consumer.insertDataErrors')),
+        },
+        stored: stored && {
+          windowSeconds: STORED_WINDOW_MS / 1000,
+          uniqueSpans: stored.unique,
+          rows: stored.rows,
+          // Rows a background merge has not collapsed yet; queries deduplicate them.
+          duplicateRows: stored.rows - stored.unique,
         },
         storage: freshness,
         sloEngine: {

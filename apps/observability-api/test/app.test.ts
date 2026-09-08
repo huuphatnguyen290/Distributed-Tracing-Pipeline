@@ -103,6 +103,7 @@ function setup(options: { demo?: boolean; apiToken?: string; benchmarksDir?: str
       stalenessSeconds: null,
       recentSpans: 0,
     })),
+    storedSpans: vi.fn(async () => ({ unique: 900, rows: 912 })),
     ping: vi.fn(async () => true),
   } as unknown as Analytics & Record<string, ReturnType<typeof vi.fn>>;
 
@@ -340,5 +341,21 @@ describe('observability API', () => {
     );
     const params = doc.paths['/api/traces'].get.parameters.map((p: { name: string }) => p.name);
     expect(params).toEqual(expect.arrayContaining(['from', 'to', 'range', 'service', 'limit']));
+  });
+});
+
+describe('pipeline status', () => {
+  it('reports stored spans and leaves unsampled rates empty', async () => {
+    const { app } = setup();
+    const body = (await app.inject('/api/pipeline/status')).json();
+    expect(body.stored).toEqual({
+      windowSeconds: 900,
+      uniqueSpans: 900,
+      rows: 912,
+      duplicateRows: 12,
+    });
+    // No metric samples yet: unknown, not zero.
+    expect(body.consumer.persistedPerSecond).toBeNull();
+    expect(body.totals.insertRetries).toBeNull();
   });
 });
