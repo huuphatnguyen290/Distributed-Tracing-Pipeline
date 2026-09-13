@@ -1,0 +1,7 @@
+# Use with the development and benchmark files to isolate fault experiments.
+name: tracepulse-chaos
+
+services:
+  span-consumer:
+    # A killed worker stays down until the scenario explicitly starts it again.
+    restart: 'no'
