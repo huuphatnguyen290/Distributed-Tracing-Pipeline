@@ -58,7 +58,7 @@ export class PipelineSampler {
   private timer: NodeJS.Timeout | undefined;
 
   constructor(
-    private readonly targets: ScrapeTarget[],
+    private readonly targets: ScrapeTarget[] | (() => Promise<ScrapeTarget[]>),
     private readonly intervalMs: number,
     private readonly logger: Logger,
     private readonly maxSnapshots = 180,
@@ -77,8 +77,9 @@ export class PipelineSampler {
   async sample(): Promise<Snapshot> {
     const samples: Sample[] = [];
     const up: Record<string, boolean> = {};
+    const targets = typeof this.targets === 'function' ? await this.targets() : this.targets;
     await Promise.all(
-      this.targets.map(async (t) => {
+      targets.map(async (t) => {
         try {
           samples.push(...(await scrape(t.url)));
           up[t.component] = up[t.component] ?? true;

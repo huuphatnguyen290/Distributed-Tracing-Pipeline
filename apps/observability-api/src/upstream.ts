@@ -102,7 +102,7 @@ export interface EngineStatus {
 
 export function createUpstream(options: {
   engineUrl: string;
-  consumerUrls: string[];
+  consumerUrls: string[] | (() => Promise<string[]>);
   serviceAdminUrls: Record<string, string>;
   adminToken?: string;
 }): Upstream {
@@ -126,9 +126,9 @@ export function createUpstream(options: {
         },
       );
     },
-    consumerStatus: () =>
+    consumerStatus: async () =>
       Promise.all(
-        options.consumerUrls.map(async (url) => ({
+        (typeof options.consumerUrls === 'function' ? await options.consumerUrls() : options.consumerUrls).map(async (url) => ({
           url,
           status: await fetchJson(`${url}/status`).catch((error: unknown) => ({
             error: (error as Error).message,

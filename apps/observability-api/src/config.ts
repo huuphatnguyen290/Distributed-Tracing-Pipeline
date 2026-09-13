@@ -34,6 +34,7 @@ export const apiEnvSchema = clickhouseEnvSchema.extend({
   GATEWAY_URL: z.string().url().default('http://localhost:3000'),
   SLO_ENGINE_URL: z.string().url().default('http://localhost:4200'),
   SPAN_CONSUMER_URLS: z.string().default('http://localhost:4100'),
+  SPAN_CONSUMER_DISCOVERY: z.string().optional(),
   ALERT_SERVICE_URL: z.string().url().default('http://localhost:4300'),
   COLLECTOR_METRICS_URL: z.string().url().default('http://localhost:8888/metrics'),
   BENCHMARK_RESULTS_DIR: z.string().default(join(__dirname, '../../../benchmarks/results')),

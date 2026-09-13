@@ -1,3 +1,4 @@
+import { resolve4 } from 'node:dns/promises';
 import { createClickHouse } from '@tracepulse/clickhouse-client';
 import { loadEnv } from '@tracepulse/configuration';
 import { createLogger } from '@tracepulse/shared';
@@ -17,9 +18,20 @@ const consumerUrls = env.SPAN_CONSUMER_URLS.split(',')
   .map((u) => u.trim())
   .filter(Boolean);
 
-const targets: ScrapeTarget[] = [
+const resolveConsumers = async () => {
+  if (!env.SPAN_CONSUMER_DISCOVERY) return consumerUrls;
+  try {
+    const addresses = await resolve4(env.SPAN_CONSUMER_DISCOVERY);
+    return [...new Set(addresses)].sort().map((address) => `http://${address}:4100`);
+  } catch (error) {
+    logger.debug({ err: error }, 'span consumer DNS discovery failed');
+    return consumerUrls;
+  }
+};
+
+const targets = async (): Promise<ScrapeTarget[]> => [
   { component: 'collector', url: env.COLLECTOR_METRICS_URL },
-  ...consumerUrls.map((url) => ({ component: 'consumer' as const, url: `${url}/metrics` })),
+  ...(await resolveConsumers()).map((url) => ({ component: 'consumer' as const, url: `${url}/metrics` })),
   { component: 'slo-engine', url: `${env.SLO_ENGINE_URL}/metrics` },
   { component: 'alert-service', url: `${env.ALERT_SERVICE_URL}/metrics` },
 ];
@@ -31,7 +43,7 @@ const app = buildApp(
     analytics: createAnalytics(clickhouse),
     upstream: createUpstream({
       engineUrl: env.SLO_ENGINE_URL,
-      consumerUrls,
+      consumerUrls: resolveConsumers,
       serviceAdminUrls: env.SERVICE_ADMIN_URLS,
       ...(env.ADMIN_TOKEN && { adminToken: env.ADMIN_TOKEN }),
     }),
