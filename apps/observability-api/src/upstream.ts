@@ -128,7 +128,10 @@ export function createUpstream(options: {
     },
     consumerStatus: async () =>
       Promise.all(
-        (typeof options.consumerUrls === 'function' ? await options.consumerUrls() : options.consumerUrls).map(async (url) => ({
+        (typeof options.consumerUrls === 'function'
+          ? await options.consumerUrls()
+          : options.consumerUrls
+        ).map(async (url) => ({
           url,
           status: await fetchJson(`${url}/status`).catch((error: unknown) => ({
             error: (error as Error).message,

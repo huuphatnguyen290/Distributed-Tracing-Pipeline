@@ -31,7 +31,10 @@ const resolveConsumers = async () => {
 
 const targets = async (): Promise<ScrapeTarget[]> => [
   { component: 'collector', url: env.COLLECTOR_METRICS_URL },
-  ...(await resolveConsumers()).map((url) => ({ component: 'consumer' as const, url: `${url}/metrics` })),
+  ...(await resolveConsumers()).map((url) => ({
+    component: 'consumer' as const,
+    url: `${url}/metrics`,
+  })),
   { component: 'slo-engine', url: `${env.SLO_ENGINE_URL}/metrics` },
   { component: 'alert-service', url: `${env.ALERT_SERVICE_URL}/metrics` },
 ];
