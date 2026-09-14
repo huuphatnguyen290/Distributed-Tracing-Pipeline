@@ -1,45 +1,45 @@
 {
-    "name":  "tracepulse-distributed-tracing",
-    "version":  "0.1.0",
-    "private":  true,
-    "description":  "Distributed tracing pipeline: OpenTelemetry -\u003e Kafka -\u003e ClickHouse with SLO burn-rate alerting",
-    "license":  "MIT",
-    "packageManager":  "pnpm@12.26.0",
-    "engines":  {
-                    "node":  "\u003e=24"
-                },
-    "scripts":  {
-                    "build":  "tsc -b \u0026\u0026 tsc -p scripts/tsconfig.json",
-                    "clean":  "tsc -b --clean",
-                    "typecheck":  "tsc -b --pretty",
-                    "lint":  "eslint .",
-                    "format":  "prettier --write .",
-                    "format:check":  "prettier --check .",
-                    "test":  "vitest run --project unit",
-                    "test:unit":  "vitest run --project unit",
-                    "test:integration":  "vitest run --project integration",
-                    "test:watch":  "vitest --project unit",
-                    "chaos":  "node --env-file-if-exists=.env scripts/dist/chaos-cli.js"
-                },
-    "devDependencies":  {
-                            "@eslint/js":  "^10.0.1",
-                            "@platformatic/kafka":  "^2.20.0",
-                            "@testcontainers/clickhouse":  "^12.2.2",
-                            "@testcontainers/kafka":  "^12.2.2",
-                            "@tracepulse/clickhouse-client":  "workspace:*",
-                            "@tracepulse/configuration":  "workspace:*",
-                            "@tracepulse/shared":  "workspace:*",
-                            "@tracepulse/slo-calculator":  "workspace:*",
-                            "@tracepulse/span-schema":  "workspace:*",
-                            "@tracepulse/trace-reconstruction":  "workspace:*",
-                            "@types/node":  "^24.19.4",
-                            "eslint":  "^10.16.0",
-                            "globals":  "^17.15.0",
-                            "prettier":  "^3.10.2",
-                            "testcontainers":  "^12.2.2",
-                            "tsx":  "^4.23.15",
-                            "typescript":  "~6.0.3",
-                            "typescript-eslint":  "^8.74.0",
-                            "vitest":  "^5.1.2"
-                        }
+  "name": "tracepulse-distributed-tracing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Distributed tracing pipeline: OpenTelemetry -> Kafka -> ClickHouse with SLO burn-rate alerting",
+  "license": "MIT",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -b && tsc -p scripts/tsconfig.json",
+    "clean": "tsc -b --clean",
+    "typecheck": "tsc -b --pretty",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run --project unit",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:watch": "vitest --project unit",
+    "chaos": "node --env-file-if-exists=.env scripts/dist/chaos-cli.js"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@platformatic/kafka": "^2.20.0",
+    "@testcontainers/clickhouse": "^12.2.2",
+    "@testcontainers/kafka": "^12.2.2",
+    "@tracepulse/clickhouse-client": "workspace:*",
+    "@tracepulse/configuration": "workspace:*",
+    "@tracepulse/shared": "workspace:*",
+    "@tracepulse/slo-calculator": "workspace:*",
+    "@tracepulse/span-schema": "workspace:*",
+    "@tracepulse/trace-reconstruction": "workspace:*",
+    "@types/node": "^24.19.4",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "testcontainers": "^12.2.2",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
 }
