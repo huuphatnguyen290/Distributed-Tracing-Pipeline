@@ -1,0 +1,19 @@
+# The same fast rule as the default policy, with short-window recovery isolated.
+slos:
+  - name: checkout-availability
+    service: api-gateway
+    route: /api/checkout
+    type: availability
+    objective: 0.999
+    period: 30d
+alerting:
+  fastAlert:
+    evaluationIntervalSeconds: 5
+    shortWindowSeconds: 30
+    burnRateThreshold: 20
+    minimumRequests: 50
+    requiredConsecutiveEvaluations: 2
+  alerts: []
+  resolveAfterEvaluations: 6
+  cooldownSeconds: 300
+  maxTelemetryStalenessSeconds: 60

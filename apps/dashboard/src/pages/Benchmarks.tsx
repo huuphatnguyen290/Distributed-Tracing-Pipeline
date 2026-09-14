@@ -168,7 +168,7 @@ export function BenchmarksPage() {
             return (
               <Panel>
                 <Empty>
-                  No benchmark results yet. Run <code>pnpm benchmark:ingest</code> (or any other
+                  No benchmark results yet. Run <code>pnpm benchmark:ingestion</code> (or any other
                   benchmark) to record one.
                 </Empty>
               </Panel>

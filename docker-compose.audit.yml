@@ -1,0 +1,38 @@
+# Opt in when reconciling sampled business spans. Audit is disabled by default.
+x-audit-mount: &audit-mount
+  - span-audit:/data/audit
+
+services:
+  api-gateway:
+    environment:
+      SPAN_AUDIT_FILE: /data/audit/api-gateway.csv
+    volumes: *audit-mount
+    depends_on:
+      span-audit-init: { condition: service_completed_successfully }
+  order-service:
+    environment:
+      SPAN_AUDIT_FILE: /data/audit/order-service.csv
+    volumes: *audit-mount
+    depends_on:
+      span-audit-init: { condition: service_completed_successfully }
+  inventory-service:
+    environment:
+      SPAN_AUDIT_FILE: /data/audit/inventory-service.csv
+    volumes: *audit-mount
+    depends_on:
+      span-audit-init: { condition: service_completed_successfully }
+  payment-service:
+    environment:
+      SPAN_AUDIT_FILE: /data/audit/payment-service.csv
+    volumes: *audit-mount
+    depends_on:
+      span-audit-init: { condition: service_completed_successfully }
+  span-audit-init:
+    image: busybox:1.37
+    command: ['chown', '1000:1000', '/audit']
+    volumes:
+      - span-audit:/audit
+    restart: 'no'
+
+volumes:
+  span-audit:

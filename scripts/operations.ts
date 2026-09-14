@@ -73,14 +73,19 @@ export async function docker(args: string[], timeout = 60_000): Promise<string> 
 
 type Stack = 'dev' | 'benchmark' | 'chaos';
 
-export function compose(stack: Stack, args: string[], audit = false): Promise<string> {
+export function compose(
+  stack: Stack,
+  args: string[],
+  audit = false,
+  timeout = 60_000,
+): Promise<string> {
   const files = ['-f', 'docker-compose.yml'];
   if (stack !== 'dev') files.push('-f', 'docker-compose.benchmark.yml');
   if (stack === 'chaos') files.push('-f', 'docker-compose.chaos.yml');
   if (audit) files.push('-f', 'docker-compose.audit.yml');
   const project =
     process.env.COMPOSE_PROJECT_NAME || (stack === 'dev' ? 'tracepulse' : `tracepulse-${stack}`);
-  return docker(['compose', '-p', project, ...files, ...args]);
+  return docker(['compose', '-p', project, ...files, ...args], timeout);
 }
 
 export function kafkaCommand(stack: Stack, script: string, args: string[]): Promise<string> {

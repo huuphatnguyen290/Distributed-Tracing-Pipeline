@@ -172,7 +172,7 @@ services:
       SLO_CONFIG_PATH: /config/slo-rules.yaml
       DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:8080}
     volumes:
-      - ./configs/slo-rules.yaml:/config/slo-rules.yaml:ro
+      - ${SLO_RULES_FILE:-./configs/slo-rules.yaml}:/config/slo-rules.yaml:ro
     depends_on:
       kafka-init: { condition: service_completed_successfully }
       clickhouse-migrate: { condition: service_completed_successfully }
