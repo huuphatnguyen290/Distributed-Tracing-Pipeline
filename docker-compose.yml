@@ -363,8 +363,37 @@ services:
       - '127.0.0.1:3000:3000'
     healthcheck: *healthcheck
 
+  prometheus:
+    image: prom/prometheus:v3.5.5
+    profiles: [monitoring]
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=3d
+      - --storage.tsdb.retention.size=1GB
+    volumes:
+      - ./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports: ['127.0.0.1:9090:9090']
+
+  grafana:
+    image: grafana/grafana:12.4.0
+    profiles: [monitoring]
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-tracepulse-local}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./infrastructure/monitoring/grafana-prometheus.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+    depends_on: [prometheus]
+    ports: ['127.0.0.1:3005:3000']
+
 volumes:
   webhook-receipts:
   kafka-data:
   otelcol-queue:
   clickhouse-data:
+  prometheus-data:
+  grafana-data:
