@@ -52,6 +52,10 @@ curl -fsS 'http://localhost:4000/api/traces?limit=5'
 
 The trace came from the end-to-end smoke test. Its root warning identifies the upstream parent supplied by the test client.
 
+![TracePulse overview showing real requests, latency, and ingestion rates](docs/screenshots/overview.png)
+
+The overview shows live checkout traffic. The error spike at the left of the window came from an intentional alert test.
+
 The optional monitoring profile starts [Prometheus](http://localhost:9090/targets) and [Grafana](http://localhost:3005) with the Prometheus data source configured. Grafana defaults to user `admin` and password `tracepulse-local`.
 
 ```bash
