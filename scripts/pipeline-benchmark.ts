@@ -175,33 +175,52 @@ async function recovery(
     ['kafka', false],
     ['clickhouse', false],
   ] as const;
-  const spacing = Math.max(1, Math.floor(seconds / 4) - outage);
-  for (const [service, kill] of cases) {
-    if ((await delay(spacing * 1000, true, { signal }).catch(() => false)) === false) return;
-    const { restore, id } = await stopContainer(stack, service, kill);
-    try {
-      log({ service, action: 'stopped', at: new Date().toISOString() });
-      await delay(outage * 1000, undefined, { signal }).catch(() => undefined);
-    } finally {
-      await restore();
-      log({ service, action: 'started', at: new Date().toISOString() });
+  const start = performance.now();
+  const readiness: Array<Promise<void>> = [];
+  try {
+    for (const [index, [service, kill]] of cases.entries()) {
+      const scheduled = start + ((index + 1) * seconds * 1000) / 4;
+      const remaining = Math.max(0, scheduled - performance.now());
+      if (!(await delay(remaining, true, { signal }).catch(() => false))) return;
+      const { restore, id } = await stopContainer(stack, service, kill);
+      try {
+        log({ service, action: 'stopped', at: new Date().toISOString() });
+        await delay(outage * 1000, undefined, { signal }).catch(() => undefined);
+      } finally {
+        await restore();
+        log({ service, action: 'started', at: new Date().toISOString() });
+      }
+      const command =
+        service === 'span-consumer'
+          ? ['wget', '-qO', '/dev/null', 'http://127.0.0.1:4100/ready']
+          : service === 'clickhouse'
+            ? ['wget', '-qO', '/dev/null', 'http://127.0.0.1:8123/ping']
+            : [
+                '/opt/kafka/bin/kafka-broker-api-versions.sh',
+                '--bootstrap-server',
+                'localhost:9092',
+              ];
+      // Rejoining can take a full Kafka session timeout after an unclean exit.
+      // Poll recovery independently so later outages still overlap the workload.
+      const probe = waitFor(
+        async () => {
+          const result = await optional(() => docker(['exec', id, ...command], 10_000));
+          return result === null ? undefined : true;
+        },
+        50,
+        signal,
+      ).then((ready) => {
+        log({
+          service,
+          action: ready ? 'ready' : 'readiness-timeout',
+          at: new Date().toISOString(),
+        });
+      });
+      void probe.catch(() => undefined);
+      readiness.push(probe);
     }
-    if (signal.aborted) return;
-    const command =
-      service === 'span-consumer'
-        ? ['wget', '-qO', '/dev/null', 'http://127.0.0.1:4100/ready']
-        : service === 'clickhouse'
-          ? ['wget', '-qO', '/dev/null', 'http://127.0.0.1:8123/ping']
-          : ['/opt/kafka/bin/kafka-broker-api-versions.sh', '--bootstrap-server', 'localhost:9092'];
-    const ready = await waitFor(
-      async () => {
-        const result = await optional(() => docker(['exec', id, ...command], 5000));
-        return result === null ? undefined : true;
-      },
-      20,
-      signal,
-    );
-    log({ service, action: ready ? 'ready' : 'readiness-timeout', at: new Date().toISOString() });
+  } finally {
+    await Promise.all(readiness);
   }
 }
 
