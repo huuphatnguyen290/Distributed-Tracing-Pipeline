@@ -38,6 +38,12 @@ x-broker: &broker
 
 x-bootstrap: &bootstrap kafka:9092,kafka-2:9092,kafka-3:9092
 
+x-kafka-client-health: &kafka-client-health
+  test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:$${PORT}/ready > /dev/null || exit 1']
+  interval: 5s
+  timeout: 3s
+  retries: 20
+
 services:
   kafka:
     deploy: *broker-resources
@@ -76,6 +82,7 @@ services:
   span-consumer:
     scale: ${BENCHMARK_CONSUMERS:-2}
     ports: !reset []
+    healthcheck: *kafka-client-health
     environment:
       KAFKA_BROKERS: *bootstrap
   slo-engine:
@@ -85,6 +92,7 @@ services:
     environment:
       SPAN_CONSUMER_DISCOVERY: span-consumer
   alert-service:
+    healthcheck: *kafka-client-health
     environment:
       KAFKA_BROKERS: *bootstrap
       ALERT_WEBHOOK_URL: http://webhook-receiver:4900/webhooks/alerts
