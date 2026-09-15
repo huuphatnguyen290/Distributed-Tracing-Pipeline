@@ -46,7 +46,7 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` don
 - [x] Collector configuration (OTLP receivers, memory limiter, batch, Kafka exporter, file-backed queue)
 
 ### Phase 4 — Kafka streaming
-- [!] Development Compose (1 broker) and benchmark Compose (3 brokers, RF=3, min ISR=2) implemented. Live startup and two-worker ingestion verified. Single-broker failover measurement is pending.
+- [x] Development Compose (1 broker) and benchmark Compose (3 brokers, RF=3, min ISR=2) implemented. Live startup, two-worker ingestion, and single-broker failover verified.
 - [x] Topic provisioning (`telemetry.traces.raw`, `telemetry.traces.dlq`, `observability.alerts`)
 - [x] OTLP Protobuf decoder (no precision loss on nanosecond timestamps)
 - [x] Span consumer: batching, bounded memory, pause/resume, per-partition offset tracking, DLQ (branch `feature/span-consumer`, pushed)
@@ -79,12 +79,12 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` don
 - [x] TracePulse dashboard (9 pages)
 
 ### Phase 10 — Chaos engineering
-- [!] Fault scenarios A–H scripted and documented. Live experiment results are pending.
+- [!] Fault scenarios A–H scripted and documented. The recovery benchmark exercised broker loss, a worker crash, and a database interruption during live checkout traffic. Other scenarios have their own repeatable commands.
 
 ### Phase 11 — Performance engineering
 - [x] Business-request load generator (seeded)
 - [x] Synthetic OTLP generator (clearly labeled)
-- [!] Benchmarks A–G implemented with raw artifact output. Live pilot, partition, insert, query, span-loss, and alert results recorded. The first recovery trial is retained as a failed experiment. The full matrix and sustained run remain open.
+- [!] Benchmarks A–G implemented with raw artifact output. Live results for all seven cases are recorded. The full parameter matrix and sustained run remain open.
 - [x] Span-loss reconciliation implemented and verified on live audited checkout traffic.
 
 ### Phase 12 — Production readiness
@@ -99,5 +99,5 @@ All 220 unit tests and 26 container integration tests passed. The isolated repli
 | Acceptance target | Evidence |
 | --- | --- |
 | At least 1,000,000 unique spans during one hour of business traffic | Sustained run pending. The 15-second pilot stored 8,367 unique spans. |
-| Zero missing sampled spans within the defined drain period | Zero of 8,367 audited IDs missing in the pilot and zero of 10,845 missing in the separate 35-second loss test. |
+| Zero missing sampled spans within the defined drain period | Zero of 8,367 audited IDs missing in the pilot, zero of 10,845 in the loss test, and zero of 37,177 in the controlled recovery test. |
 | Webhook receipt within 30 seconds of a qualifying breach | Verified in one fast-rule trial. Receipt was 5.085 seconds after the first qualifying evaluation. |
