@@ -3,19 +3,20 @@
 ARG NODE_IMAGE=node:26-alpine
 
 FROM ${NODE_IMAGE} AS build
-ARG APP
-RUN npm install -g pnpm@12.26.0 && test -n "$APP"
+RUN npm install -g pnpm@12.26.0
 WORKDIR /repo
-# Fetch dependencies from the lockfile alone so this layer survives source edits.
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store pnpm fetch
 COPY package.json tsconfig.base.json tsconfig.json ./
 COPY packages packages
 COPY apps apps
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile --offline --filter "@tracepulse/${APP}..."
+ARG APP
+# Each build explicitly installs its filtered workspace before running tsc.
+ENV PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+RUN --mount=type=cache,id=tracepulse-pnpm-v12,target=/root/.local/share/pnpm/store,sharing=locked \
+    test -n "$APP" && pnpm install --frozen-lockfile --package-import-method=copy --filter "@tracepulse/${APP}..."
 RUN pnpm exec tsc -b "apps/${APP}"
-RUN pnpm --filter "@tracepulse/${APP}" deploy --prod --legacy /out
+RUN --mount=type=cache,id=tracepulse-pnpm-v12,target=/root/.local/share/pnpm/store,sharing=locked \
+    pnpm --filter "@tracepulse/${APP}" deploy --prod --legacy /out
 
 FROM ${NODE_IMAGE} AS runtime
 ARG APP

@@ -8,13 +8,13 @@ FROM ${NODE_IMAGE} AS build
 RUN npm install -g pnpm@12.26.0
 WORKDIR /repo
 COPY pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store pnpm fetch
 COPY package.json tsconfig.base.json ./
-# The dashboard only borrows type definitions from the trace model.
-COPY packages/trace-reconstruction/src/model.ts packages/trace-reconstruction/src/model.ts
+# pnpm validates the dashboard's workspace dependencies against the frozen lockfile.
+COPY packages packages
 COPY apps/dashboard apps/dashboard
-RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
-    pnpm install --frozen-lockfile --offline --filter "@tracepulse/dashboard..."
+ENV PNPM_CONFIG_VERIFY_DEPS_BEFORE_RUN=false
+RUN --mount=type=cache,id=tracepulse-pnpm-v12,target=/root/.local/share/pnpm/store,sharing=locked \
+    pnpm install --frozen-lockfile --package-import-method=copy --filter "@tracepulse/dashboard..."
 RUN pnpm --filter @tracepulse/dashboard build
 
 FROM ${NGINX_IMAGE} AS runtime
