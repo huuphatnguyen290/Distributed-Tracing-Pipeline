@@ -7,6 +7,7 @@ import {
   apiUrl,
   collectorUrl,
   compose,
+  counterDelta,
   docker,
   gatewayUrl,
   http,
@@ -267,7 +268,7 @@ export async function pipelineBenchmark(
       await runLoad({ ...options.load, seconds: options.warmup }, runPrefix(), send, () => {});
       await delay(3000);
     }
-    const before = await sample();
+    await sample();
     const loadStarted = new Date().toISOString();
     sampler = (async () => {
       while (!controller.signal.aborted) {
@@ -388,16 +389,10 @@ export async function pipelineBenchmark(
     const { persistedUnique, expectedUnique, missing, unexpected, duplicateRows } = comparison;
     const atTarget = persistedUnique >= Math.ceil((options.target * options.load.seconds) / 3600);
     const perSecond = persistedUnique / result.trafficSeconds;
-    const delta = (key: string) => {
-      const first = before.api?.totals[key];
-      const last = after.api?.totals[key];
-      return first == null ||
-        last == null ||
-        last < first ||
-        (benchmark === 'F' && key !== 'spansExported')
+    const delta = (key: string) =>
+      benchmark === 'F' && key !== 'spansExported'
         ? null
-        : last - first;
-    };
+        : counterDelta(snapshots.map((entry) => entry.api?.totals[key]));
     const records = delta('recordsReceived');
     const restoredAt = faultEvents.filter((event) => event.action === 'started').at(-1)?.at;
     const lastReady = faultEvents.filter((event) => event.action === 'ready').at(-1)?.at;

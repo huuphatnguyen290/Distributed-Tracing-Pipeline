@@ -1,6 +1,6 @@
 # Local chaos scenarios
 
-Run the replicated chaos environment instead of the development stack. The chaos override disables automatic consumer restart so the worker remains down until the experiment restores it.
+Run the replicated chaos environment in its own Compose project. When a scenario kills a worker, the script temporarily disables restart for that container and restores its original policy as part of recovery. Workers keep their normal restart policy during ordinary operation.
 
 ```bash
 docker compose -f docker-compose.yml -f docker-compose.benchmark.yml -f docker-compose.chaos.yml -f docker-compose.audit.yml up --build --wait

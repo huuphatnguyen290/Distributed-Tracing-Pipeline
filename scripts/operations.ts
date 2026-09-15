@@ -125,9 +125,23 @@ export async function stopContainer(stack: Stack, service: string, kill = false)
     .filter(Boolean);
   if (ids.length === 0) throw new Error(`no running ${service} in the ${stack} stack`);
   const id = ids[0]!;
-  const stopped = docker(kill ? ['kill', id] : ['stop', '--time', '5', id]);
+  const policy = kill
+    ? (JSON.parse(
+        await docker(['inspect', '--format', '{{json .HostConfig.RestartPolicy}}', id]),
+      ) as { Name: string; MaximumRetryCount: number })
+    : undefined;
+  const originalPolicy =
+    policy?.Name === 'on-failure' && policy.MaximumRetryCount > 0
+      ? `on-failure:${policy.MaximumRetryCount}`
+      : policy?.Name || 'no';
+  const updateRestart = (value: string) => docker(['update', '--restart', value, id]);
+  const stopped = (async () => {
+    if (originalPolicy !== 'no') await updateRestart('no');
+    await docker(kill ? ['kill', id] : ['stop', '--time', '5', id]);
+  })();
   const restore = registerRestore(async () => {
     await stopped.catch(() => undefined);
+    if (originalPolicy !== 'no') await updateRestart(originalPolicy);
     await docker(['start', id]);
   });
   try {
@@ -177,6 +191,16 @@ export function summaryStats(values: number[]) {
   const sorted = [...values].sort((a, b) => a - b);
   const at = (q: number) => sorted[Math.max(0, Math.ceil(sorted.length * q) - 1)] ?? null;
   return { p50: at(0.5), p95: at(0.95), p99: at(0.99), max: at(1) };
+}
+
+/** A scrape gap or observed reset breaks the interval used to calculate a delta. */
+export function counterDelta(values: ReadonlyArray<number | null | undefined>): number | null {
+  const first = values[0];
+  const last = values.at(-1);
+  if (values.length < 2 || first == null || last == null) return null;
+  if (values.some((value, index) => value == null || (values[index - 1] ?? value) > value))
+    return null;
+  return last - first;
 }
 
 export class Artifacts {
