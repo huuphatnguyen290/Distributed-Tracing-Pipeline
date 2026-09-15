@@ -16,14 +16,16 @@ export function registerOverviewRoutes(routes: RouteRegistry, deps: ApiDeps): vo
     query: rangeQuery,
     handler: async ({ query }) => {
       const range = resolveRange(query);
+      // A caller's traceparent can make an inbound gateway span a non-root span.
+      const ingress = { range, service: 'api-gateway' };
       const settle = <T>(p: Promise<T>) =>
         p.then(
           (value) => ({ value, error: null as string | null }),
           (error: unknown) => ({ value: null, error: (error as Error).message }),
         );
       const [totals, series, services, incidents, engine] = await Promise.all([
-        settle(deps.analytics.redTotals({ range, rootOnly: true })),
-        settle(deps.analytics.redSeries({ range, rootOnly: true })),
+        settle(deps.analytics.redTotals(ingress)),
+        settle(deps.analytics.redSeries(ingress)),
         settle(deps.analytics.services(range)),
         settle(
           deps.analytics.incidents({

@@ -139,6 +139,17 @@ function setup(options: { demo?: boolean; apiToken?: string; benchmarksDir?: str
 }
 
 describe('observability API', () => {
+  it('counts gateway requests even when callers provide a trace parent', async () => {
+    const { app, analytics } = setup();
+    const response = await app.inject('/api/overview');
+    expect(response.statusCode).toBe(200);
+    for (const query of [analytics.redTotals, analytics.redSeries]) {
+      const filter = query.mock.calls[0]?.[0];
+      expect(filter).toMatchObject({ service: 'api-gateway' });
+      expect(filter).not.toMatchObject({ rootOnly: true });
+    }
+  });
+
   it('validates query parameters before touching ClickHouse', async () => {
     const { app, analytics } = setup();
     const response = await app.inject('/api/traces?limit=5000&status=broken');
