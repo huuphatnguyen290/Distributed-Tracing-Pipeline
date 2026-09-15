@@ -1,0 +1,241 @@
+{
+  "benchmark": "E",
+  "title": "Business span loss",
+  "config": {
+    "load": {
+      "profile": "constant",
+      "rate": 10,
+      "peakRate": 100,
+      "concurrency": 200,
+      "seconds": 35
+    },
+    "seed": 42,
+    "warmup": 5,
+    "sampling": 1,
+    "spansPerTrace": 8,
+    "stack": "chaos",
+    "synthetic": false,
+    "drain": 45,
+    "target": 1000000,
+    "outage": 15,
+    "tracePrefix": "9c47cf4a41574c6f"
+  },
+  "passed": true,
+  "summary": [
+    {
+      "key": "sent",
+      "label": "Requests sent",
+      "value": 350
+    },
+    {
+      "key": "schedulerSkips",
+      "label": "Workload slots skipped",
+      "value": 0
+    },
+    {
+      "key": "offeredSpans",
+      "label": "Audited sampled spans",
+      "value": 10845
+    },
+    {
+      "key": "exportedSpans",
+      "label": "Collector export counter delta",
+      "value": 10845
+    },
+    {
+      "key": "kafkaRecords",
+      "label": "Consumer record counter delta",
+      "value": 4735
+    },
+    {
+      "key": "kafkaRecordsPerSecond",
+      "label": "Kafka records per second",
+      "value": 135.2901695842704
+    },
+    {
+      "key": "decodedSpans",
+      "label": "Consumer decode counter delta",
+      "value": 10845
+    },
+    {
+      "key": "uniqueSpans",
+      "label": "Unique spans persisted",
+      "value": 10845
+    },
+    {
+      "key": "spansPerSecond",
+      "label": "Unique spans per load second",
+      "value": 309.86734723155485
+    },
+    {
+      "key": "spansPerHour",
+      "label": "Hourly equivalent",
+      "value": 1115522.4500335974
+    },
+    {
+      "key": "drainStatus",
+      "label": "Drain status",
+      "value": "Settled"
+    },
+    {
+      "key": "missingSpans",
+      "label": "Missing span IDs",
+      "value": 0
+    },
+    {
+      "key": "unexpectedSpans",
+      "label": "Unexpected span IDs",
+      "value": 0
+    },
+    {
+      "key": "duplicates",
+      "label": "Extra rows visible before merges",
+      "value": 0
+    },
+    {
+      "key": "duplicateRate",
+      "label": "Visible duplicate row fraction",
+      "value": 0,
+      "unit": "ratio"
+    },
+    {
+      "key": "uniquePersistenceRate",
+      "label": "Expected IDs persisted",
+      "value": 1,
+      "unit": "ratio"
+    },
+    {
+      "key": "maxConsumerLag",
+      "label": "Peak sampled Kafka lag",
+      "value": 203
+    },
+    {
+      "key": "peakQueue",
+      "label": "Peak sampled collector queue",
+      "value": 0
+    },
+    {
+      "key": "queueCapacity",
+      "label": "Collector queue capacity",
+      "value": 50000
+    },
+    {
+      "key": "peakCpuPercent",
+      "label": "Peak container CPU",
+      "value": 104.41,
+      "unit": "%"
+    },
+    {
+      "key": "peakMemoryMb",
+      "label": "Peak container memory",
+      "value": 542.5,
+      "unit": "MiB"
+    },
+    {
+      "key": "httpP95",
+      "label": "Load request p95",
+      "value": 99.89169999999831,
+      "unit": "ms"
+    },
+    {
+      "key": "decodeP50Ms",
+      "label": "Span end to decode p50",
+      "value": 379,
+      "unit": "ms"
+    },
+    {
+      "key": "decodeP95Ms",
+      "label": "Span end to decode p95",
+      "value": 633,
+      "unit": "ms"
+    },
+    {
+      "key": "decodeP99Ms",
+      "label": "Span end to decode p99",
+      "value": 689,
+      "unit": "ms"
+    },
+    {
+      "key": "ingestionP50Seconds",
+      "label": "Recent acknowledged insert p50 estimate",
+      "value": 0.89580920671685,
+      "unit": "s"
+    },
+    {
+      "key": "ingestionP99Seconds",
+      "label": "Recent acknowledged insert p99 estimate",
+      "value": 1.9759935986640693,
+      "unit": "s"
+    },
+    {
+      "key": "checkoutCreated",
+      "label": "HTTP 201 checkouts",
+      "value": 345
+    }
+  ],
+  "series": {
+    "keys": [
+      {
+        "key": "lag",
+        "label": "Kafka lag"
+      },
+      {
+        "key": "queue",
+        "label": "Collector queue"
+      }
+    ],
+    "points": [
+      {
+        "time": "2026-12-06T04:35:44.648Z",
+        "lag": 0,
+        "queue": 0
+      },
+      {
+        "time": "2026-12-06T04:35:53.110Z",
+        "lag": 75,
+        "queue": 0
+      },
+      {
+        "time": "2026-12-06T04:36:01.290Z",
+        "lag": 203,
+        "queue": 0
+      },
+      {
+        "time": "2026-12-06T04:36:08.793Z",
+        "lag": 65,
+        "queue": 0
+      },
+      {
+        "time": "2026-12-06T04:36:16.303Z",
+        "lag": 131,
+        "queue": 0
+      },
+      {
+        "time": "2026-12-06T04:36:23.885Z",
+        "lag": 0,
+        "queue": 0
+      },
+      {
+        "time": "2026-12-06T04:36:28.732Z",
+        "lag": 0,
+        "queue": 0
+      }
+    ]
+  },
+  "notes": [
+    "Real checkout traffic. W3C parent sampling is controlled by the load generator.",
+    "Hourly equivalent uses the offered traffic interval. Persisted counts include the drain period.",
+    "Kafka lag is sampled from committed group offsets. Physical duplicates can disappear during background merges.",
+    "Shared counters can include traffic outside the run prefix. Per-run counts use exact span IDs."
+  ],
+  "schemaVersion": 1,
+  "startedAt": "2026-12-06T04:35:36.383Z",
+  "finishedAt": "2026-12-06T04:36:31.797Z",
+  "environment": {
+    "platform": "win32",
+    "node": "v26.14.0",
+    "cpus": 16,
+    "memoryBytes": 33405853696
+  },
+  "rawArtifacts": "raw/loss-2026-12-06T04-35-36-383Z-9c47cf4a41574c6f"
+}

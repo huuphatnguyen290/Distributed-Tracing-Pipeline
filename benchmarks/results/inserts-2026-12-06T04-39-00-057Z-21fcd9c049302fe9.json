@@ -1,0 +1,97 @@
+{
+  "benchmark": "C",
+  "title": "ClickHouse synchronous inserts",
+  "config": {
+    "rows": 10000,
+    "batches": [
+      1,
+      100,
+      500,
+      1000,
+      5000,
+      10000
+    ],
+    "source": "synthetic rows"
+  },
+  "summary": [
+    {
+      "key": "batch-1-rate",
+      "label": "Batch 1 rows per second",
+      "value": 56.89053147883756
+    },
+    {
+      "key": "batch-1-p95",
+      "label": "Batch 1 p95 insert latency",
+      "value": 23.852100000003702,
+      "unit": "ms"
+    },
+    {
+      "key": "batch-100-rate",
+      "label": "Batch 100 rows per second",
+      "value": 4694.961320561162
+    },
+    {
+      "key": "batch-100-p95",
+      "label": "Batch 100 p95 insert latency",
+      "value": 27.054599999974016,
+      "unit": "ms"
+    },
+    {
+      "key": "batch-500-rate",
+      "label": "Batch 500 rows per second",
+      "value": 19099.766868245933
+    },
+    {
+      "key": "batch-500-p95",
+      "label": "Batch 500 p95 insert latency",
+      "value": 29.204100000002654,
+      "unit": "ms"
+    },
+    {
+      "key": "batch-1000-rate",
+      "label": "Batch 1000 rows per second",
+      "value": 29181.607649782436
+    },
+    {
+      "key": "batch-1000-p95",
+      "label": "Batch 1000 p95 insert latency",
+      "value": 46.24319999999716,
+      "unit": "ms"
+    },
+    {
+      "key": "batch-5000-rate",
+      "label": "Batch 5000 rows per second",
+      "value": 50843.31260452106
+    },
+    {
+      "key": "batch-5000-p95",
+      "label": "Batch 5000 p95 insert latency",
+      "value": 97.58650000000489,
+      "unit": "ms"
+    },
+    {
+      "key": "batch-10000-rate",
+      "label": "Batch 10000 rows per second",
+      "value": 59376.35823419593
+    },
+    {
+      "key": "batch-10000-p95",
+      "label": "Batch 10000 p95 insert latency",
+      "value": 145.07009999998263,
+      "unit": "ms"
+    }
+  ],
+  "notes": [
+    "Each case uses freshly migrated tables. Rates include row creation; insert latency times the synchronous call only. Storage and resource samples are in the raw cases."
+  ],
+  "schemaVersion": 1,
+  "startedAt": "2026-12-06T04:39:00.057Z",
+  "finishedAt": "2026-12-06T04:42:11.840Z",
+  "environment": {
+    "platform": "win32",
+    "node": "v26.14.0",
+    "cpus": 16,
+    "memoryBytes": 33405853696
+  },
+  "rawArtifacts": "raw/inserts-2026-12-06T04-39-00-057Z-21fcd9c049302fe9"
+}

@@ -84,7 +84,7 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` don
 ### Phase 11 — Performance engineering
 - [x] Business-request load generator (seeded)
 - [x] Synthetic OTLP generator (clearly labeled)
-- [!] Benchmarks A–G implemented with raw artifact output. Live pilot, partition, and alert results recorded. The full matrix and sustained run remain open.
+- [!] Benchmarks A–G implemented with raw artifact output. Live pilot, partition, insert, query, span-loss, and alert results recorded. The first recovery trial is retained as a failed experiment. The full matrix and sustained run remain open.
 - [x] Span-loss reconciliation implemented and verified on live audited checkout traffic.
 
 ### Phase 12 — Production readiness
@@ -94,10 +94,10 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` don
 
 ## Measured results
 
-All 220 unit tests and 26 container integration tests passed. The isolated replicated stack served a checkout trace with 31 spans spanning all four services. The pilot, partition test, and alert trial have summaries and raw evidence in [benchmarks/results](benchmarks/results/).
+All 220 unit tests and 26 container integration tests passed. The isolated replicated stack served a checkout trace with 31 spans across all four services. [Benchmark results](benchmarks/results/) contains summaries and raw evidence.
 
 | Acceptance target | Evidence |
 | --- | --- |
 | At least 1,000,000 unique spans during one hour of business traffic | Sustained run pending. The 15-second pilot stored 8,367 unique spans. |
-| Zero missing sampled spans within the defined drain period | Zero of 8,367 audited IDs missing in the pilot after drain. |
+| Zero missing sampled spans within the defined drain period | Zero of 8,367 audited IDs missing in the pilot and zero of 10,845 missing in the separate 35-second loss test. |
 | Webhook receipt within 30 seconds of a qualifying breach | Verified in one fast-rule trial. Receipt was 5.085 seconds after the first qualifying evaluation. |
