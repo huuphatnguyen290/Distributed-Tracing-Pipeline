@@ -61,11 +61,24 @@ jobs:
           pnpm dlx playwright@1.59.1 screenshot --viewport-size '1440,1000' --wait-for-selector '.wf-service:text-is("payment-service")' "http://localhost:8080/traces/$trace_id" tests/artifacts/waterfall.png
       - name: Verify replication and continue ingesting with one broker down
         run: |
-          docker compose exec -T kafka-2 /opt/kafka/bin/kafka-topics.sh +            --bootstrap-server kafka-2:9092 --describe --topic telemetry.traces.raw +            > tests/artifacts/kafka-topic.txt
+          kafka_cli() {
+            tool="$1"
+            shift
+            docker compose exec -T kafka-2 "/opt/kafka/bin/$tool.sh" --bootstrap-server kafka-2:9092 "$@"
+          }
+          kafka_cli kafka-topics --describe --topic telemetry.traces.raw > tests/artifacts/kafka-topic.txt
           grep -q 'ReplicationFactor: 3' tests/artifacts/kafka-topic.txt
           grep -q 'min.insync.replicas=2' tests/artifacts/kafka-topic.txt
-          docker compose exec -T kafka-2 /opt/kafka/bin/kafka-consumer-groups.sh +            --bootstrap-server kafka-2:9092 --describe --group tracepulse-span-consumer --members --verbose +            > tests/artifacts/kafka-members.txt
-          awk '$1 == "tracepulse-span-consumer" {members++; partitions += $5} END {exit !(members == 2 && partitions == 12)}' tests/artifacts/kafka-members.txt
+          assigned=false
+          for attempt in {1..12}; do
+            if kafka_cli kafka-consumer-groups --describe --group tracepulse-span-consumer --members --verbose > tests/artifacts/kafka-members.txt &&
+              awk '$1 == "tracepulse-span-consumer" {members++; partitions += $5} END {exit !(members == 2 && partitions == 12)}' tests/artifacts/kafka-members.txt; then
+              assigned=true
+              break
+            fi
+            sleep 2
+          done
+          test "$assigned" = true
           trap 'docker compose start kafka' EXIT
           docker compose stop kafka
           node scripts/dist/smoke.js > tests/artifacts/trace-id-after-broker-stop.txt
