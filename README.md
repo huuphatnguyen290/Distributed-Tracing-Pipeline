@@ -48,6 +48,10 @@ curl -fsS http://localhost:3000/api/checkout \
 curl -fsS 'http://localhost:4000/api/traces?limit=5'
 ```
 
+![TracePulse waterfall showing 31 recorded spans across four services](docs/screenshots/trace-waterfall.png)
+
+The trace came from the end-to-end smoke test. Its root warning identifies the upstream parent supplied by the test client.
+
 The optional monitoring profile starts [Prometheus](http://localhost:9090/targets) and [Grafana](http://localhost:3005) with the Prometheus data source configured. Grafana defaults to user `admin` and password `tracepulse-local`.
 
 ```bash
@@ -77,7 +81,15 @@ pnpm test:integration
 
 The Docker-backed integration suite exercises Kafka ingestion, ClickHouse queries, and deduplication. The end-to-end CI job verifies context propagation across all four services, captures a live waterfall screenshot, and checks webhook delivery and recovery with the fast SLO rule. Successful workflow runs attach the screenshot as an artifact.
 
-The acceptance targets are one million unique spans during an hour of real checkout traffic, zero missing audited span IDs within the run and drain window, and webhook receipt within 30 seconds of a qualifying availability breach. Recorded results belong in [benchmarks/results](benchmarks/results/). The dashboard reads that directory directly. No acceptance measurements are currently recorded.
+The acceptance targets are one million unique spans during an hour of real checkout traffic, zero missing audited span IDs within the run and drain window, and webhook receipt within 30 seconds of a qualifying availability breach. The replicated local verification uses three brokers, 12 trace partitions, and two consumers.
+
+| Run | Observed result |
+| --- | --- |
+| 15-second checkout pilot | 8,367 unique spans persisted, with zero missing and zero unexpected IDs after drain. |
+| 18-second synthetic partition test | 14,400 spans persisted with 12 partitions and two consumers. Peak sampled group lag was 91 records. |
+| Checkout availability breach | The webhook received the alert 5.085 seconds after the first qualifying evaluation and 7.022 seconds after fault onset. It also received the resolution. |
+
+The dashboard reads the summaries in [benchmarks/results](benchmarks/results/). Each published result has a matching `raw/<run>/evidence.tar.gz` containing its requests, samples, and other measurements. The checkout pilot is a short-run throughput measurement.
 
 - [Benchmark and load-test commands](docs/BENCHMARKS.md)
 - [Chaos scenarios A–H](docs/CHAOS.md)

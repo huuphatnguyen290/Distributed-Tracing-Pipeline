@@ -46,7 +46,7 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` don
 - [x] Collector configuration (OTLP receivers, memory limiter, batch, Kafka exporter, file-backed queue)
 
 ### Phase 4 — Kafka streaming
-- [!] Development Compose (1 broker) and benchmark Compose (3 brokers, RF=3, min ISR=2) implemented. The benchmark configuration validates. Three-broker startup and failover still need a live run.
+- [!] Development Compose (1 broker) and benchmark Compose (3 brokers, RF=3, min ISR=2) implemented. Live startup and two-worker ingestion verified. Single-broker failover measurement is pending.
 - [x] Topic provisioning (`telemetry.traces.raw`, `telemetry.traces.dlq`, `observability.alerts`)
 - [x] OTLP Protobuf decoder (no precision loss on nanosecond timestamps)
 - [x] Span consumer: batching, bounded memory, pause/resume, per-partition offset tracking, DLQ (branch `feature/span-consumer`, pushed)
@@ -84,8 +84,8 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` don
 ### Phase 11 — Performance engineering
 - [x] Business-request load generator (seeded)
 - [x] Synthetic OTLP generator (clearly labeled)
-- [!] Benchmarks A–G implemented with raw artifact output. Live measurements are pending.
-- [!] Span-loss reconciliation implemented and unit-tested. Run it against a live audited stack.
+- [!] Benchmarks A–G implemented with raw artifact output. Live pilot, partition, and alert results recorded. The full matrix and sustained run remain open.
+- [x] Span-loss reconciliation implemented and verified on live audited checkout traffic.
 
 ### Phase 12 — Production readiness
 - [!] GitHub Actions CI added with container integration, replicated failover, waterfall screenshot, and alert recovery checks. Hosted execution is pending.
@@ -94,10 +94,10 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` don
 
 ## Measured results
 
-No container-backed benchmark results have been recorded. Docker Desktop's daemon was inaccessible from the session.
+All 220 unit tests and 26 container integration tests passed. The isolated replicated stack served a checkout trace with 31 spans spanning all four services. The pilot, partition test, and alert trial have summaries and raw evidence in [benchmarks/results](benchmarks/results/).
 
-| Acceptance target | Evidence still needed |
+| Acceptance target | Evidence |
 | --- | --- |
-| At least 1,000,000 unique spans during one hour of business traffic | A full Benchmark A run |
-| Zero missing sampled spans within the defined drain period | Exact ID reconciliation from A, E, or F |
-| Webhook receipt within 30 seconds of a qualifying breach | Benchmark G receipts correlated with the incident log |
+| At least 1,000,000 unique spans during one hour of business traffic | Sustained run pending. The 15-second pilot stored 8,367 unique spans. |
+| Zero missing sampled spans within the defined drain period | Zero of 8,367 audited IDs missing in the pilot after drain. |
+| Webhook receipt within 30 seconds of a qualifying breach | Verified in one fast-rule trial. Receipt was 5.085 seconds after the first qualifying evaluation. |
