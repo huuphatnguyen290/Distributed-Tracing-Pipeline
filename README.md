@@ -1,6 +1,86 @@
-# TracePulse — Distributed Tracing Pipeline
+# TracePulse
 
-Real-time observability platform for Node.js microservices: OpenTelemetry → Kafka → ClickHouse,
-with SLO burn-rate alerting.
+TracePulse follows checkout requests across four Node.js microservices. It stores distributed traces, calculates service-level objectives (SLOs) in ClickHouse, and delivers incident notifications when measured availability or latency breaches the configured rules.
 
-Work in progress.
+```mermaid
+flowchart LR
+  Client --> Gateway[API gateway]
+  Gateway --> Order[Order service]
+  Order --> Inventory[Inventory service]
+  Order --> Payment[Payment service]
+  Gateway & Order & Inventory & Payment --> Collector[OpenTelemetry Collector]
+  Collector --> Kafka[Kafka trace topic]
+  Kafka --> Workers[Span consumers]
+  Workers --> CH[(ClickHouse)]
+  CH --> API[Observability API]
+  API --> UI[React dashboard]
+  CH --> SLO[SLO evaluator]
+  SLO --> Alerts[Kafka alerts topic]
+  Alerts --> Delivery[Alert service]
+  Delivery --> Webhook[Local webhook receiver]
+```
+
+## Run locally
+
+Use Docker with Linux containers and Compose 2.24 or newer. Host commands also use Node.js 26 and pnpm 12.26.0.
+
+```bash
+docker compose up --build --wait
+pnpm install --frozen-lockfile
+pnpm build
+pnpm test:smoke
+```
+
+| Interface | Local address |
+| --- | --- |
+| TracePulse dashboard | [localhost:8080](http://localhost:8080) |
+| Gateway | [localhost:3000](http://localhost:3000/health) |
+| Observability API and OpenAPI docs | [localhost:4000/docs](http://localhost:4000/docs) |
+| Collector metrics | [localhost:8888/metrics](http://localhost:8888/metrics) |
+| Local alert receipts | [localhost:4900/receipts](http://localhost:4900/receipts) |
+
+Send a checkout and open **Traces** in the dashboard. The trace detail page shows downstream calls, span timing, the critical path, and errors.
+
+```bash
+curl -fsS http://localhost:3000/api/checkout \
+  -H 'Content-Type: application/json' \
+  -d '{"customerId":"cus_demo1","items":[{"sku":"SKU-KEYBOARD-01","quantity":1}],"currency":"USD","paymentToken":"tok_visa"}'
+curl -fsS 'http://localhost:4000/api/traces?limit=5'
+```
+
+The optional monitoring profile starts [Prometheus](http://localhost:9090/targets) and [Grafana](http://localhost:3005) with the Prometheus data source configured. Grafana defaults to user `admin` and password `tracepulse-local`.
+
+```bash
+docker compose --profile monitoring up -d
+docker compose --profile monitoring down
+```
+
+The default stack binds published ports to loopback and enables demo controls. Keep it local. Set `DEMO_CONTROLS_ENABLED=false` for a shared environment and configure `API_TOKEN`, `ADMIN_TOKEN`, and database credentials before changing how services are exposed.
+
+## Storage, reliability, and alerting
+
+The Collector keys OTLP Protobuf Kafka records by trace ID and requests acknowledgments from every in-sync replica. The benchmark profile uses three KRaft brokers, three replicas per topic, and a minimum of two in-sync replicas. Consumers acknowledge offsets after a synchronous ClickHouse insert or durable dead-letter handoff. An interruption between insert and offset commit can replay spans.
+
+ClickHouse stores raw spans in a `ReplacingMergeTree` and derives request facts from inbound SERVER spans. Request counts and rollups count exact span identities, so a replay can leave extra physical rows without increasing the service’s request count. Short SLO windows use raw request facts. Long windows use ten-second aggregate states with a bucket-boundary approximation.
+
+Availability is the share of eligible requests that avoid a server error. For a 99.9% objective, the error budget is 0.1% of eligible requests. A 2% error rate consumes it at 20× the sustainable rate. The engine combines a fast rule with multi-window rules, persists incident transitions, and publishes notification events to Kafka. The alert worker retries delivery, and the webhook receiver timestamps arrival independently.
+
+The queues, retention, retry budgets, and in-memory checkout fixtures all have limits. Kafka replication covers a broker failure within the configured quorum. ClickHouse is single-node in the local stacks. An external caller’s W3C context may reference a parent span held outside the system. Missing or stale telemetry is surfaced separately from measured availability.
+
+## Tests and measured results
+
+```bash
+pnpm lint
+pnpm test:unit
+pnpm test:integration
+```
+
+The Docker-backed integration suite exercises Kafka ingestion, ClickHouse queries, and deduplication. The end-to-end CI job verifies context propagation across all four services, captures a live waterfall screenshot, and checks webhook delivery and recovery with the fast SLO rule. Successful workflow runs attach the screenshot as an artifact.
+
+The acceptance targets are one million unique spans during an hour of real checkout traffic, zero missing audited span IDs within the run and drain window, and webhook receipt within 30 seconds of a qualifying availability breach. Recorded results belong in [benchmarks/results](benchmarks/results/). The dashboard reads that directory directly. No acceptance measurements are currently recorded.
+
+- [Benchmark and load-test commands](docs/BENCHMARKS.md)
+- [Chaos scenarios A–H](docs/CHAOS.md)
+- [Kafka pipeline and offset management](docs/KAFKA_PIPELINE.md)
+- [SLOs and error budgets](docs/SLO_AND_ERROR_BUDGETS.md)
+- [Technical learning guide](docs/LEARNING_GUIDE.md)
