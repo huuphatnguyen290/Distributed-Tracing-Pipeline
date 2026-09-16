@@ -25,7 +25,7 @@ Use `--fault-schedule path.json` with the checkout generator to apply timed depe
 
 | Case | Command and scope |
 | --- | --- |
-| A · Business ingestion | `pnpm benchmark:ingestion --rate 25 --warmup-seconds 30 --duration-seconds 3600 --target-spans-per-hour 1000000 --sampling-rate 1 --seed 42` |
+| A · Business ingestion | `pnpm benchmark:ingestion --rate 12 --warmup-seconds 30 --duration-seconds 3600 --target-spans-per-hour 1000000 --sampling-rate 1 --drain-seconds 150 --seed 42` |
 | B · Kafka partitions | `pnpm benchmark:partitions --partitions 12 --consumers 2 --rate 250 --duration-seconds 60` |
 | C · ClickHouse inserts | `pnpm benchmark:inserts --rows 10000 --batches 1,100,500,1000,5000,10000` |
 | D · Analytical queries | `pnpm benchmark:queries --sizes 100000,1000000,5000000 --repeats 10` |

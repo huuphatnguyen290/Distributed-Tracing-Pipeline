@@ -84,7 +84,7 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` don
 ### Phase 11 — Performance engineering
 - [x] Business-request load generator (seeded)
 - [x] Synthetic OTLP generator (clearly labeled)
-- [!] Benchmarks A–G implemented with raw artifact output. Live results for all seven cases and the failed one-hour run are recorded. The full parameter matrix and a clean sustained rerun remain open.
+- [!] Benchmarks A–G implemented with raw artifact output. Live results for all seven cases and both one-hour runs are recorded. The full parameter matrix remains open.
 - [x] Span-loss reconciliation implemented and verified on live audited checkout traffic.
 
 ### Phase 12 — Production readiness
@@ -97,10 +97,12 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` don
 
 All 223 unit tests passed. The 26 container integration tests passed during the live verification. The isolated replicated stack served a checkout trace with 31 spans across all four services. [Benchmark results](benchmarks/results/) contains summaries and raw evidence.
 
-The recorded one-hour run sent 43,200 checkout requests, including 11,801 network failures during approximately 16 minutes of unavailability. When the stack returned, the chaos profile kept the span consumers stopped. The recovery script now changes the restart policy only for the selected worker during an intentional kill, then restores it. Benchmark reports also withhold counter deltas across observed restarts or scrape gaps. The original raw counters are retained with the failed run. Docker Desktop reported insufficient disk space while initializing its Linux engine during rerun preparation.
+The [passing one-hour run](benchmarks/results/ingestion-2026-12-06T15-36-41-730Z-18dd4836c84ecb60.json) sent 43,200 checkout requests at 12 per second with 100% sampling, a 30-second warm-up, and a 150-second drain limit. It returned 42,359 HTTP 201 responses and 841 HTTP 402 responses. Peak sampled Kafka group lag was 241 records.
+
+The initial one-hour run had 11,801 network failures during approximately 16 minutes of stack unavailability. Both consumers stayed stopped after the brokers returned, leaving 669,740 of 968,748 audited IDs missing after drain. The recovery script now changes the restart policy only for the selected worker during an intentional kill, then restores it. Benchmark reports also withhold counter deltas across observed restarts or scrape gaps. The initial run and its raw counters are retained.
 
 | Acceptance target | Evidence |
 | --- | --- |
-| At least 1,000,000 unique spans during one hour of business traffic | Missed. The one-hour run persisted 299,008 unique spans. |
-| Zero missing sampled spans within the defined drain period | Missed in the sustained run. 669,740 of 968,748 audited IDs were still missing after 150 seconds of drain. The pilot, separate loss test, and controlled recovery test reconciled every audited ID. |
+| At least 1,000,000 unique spans during one hour of business traffic | Met. The sustained run persisted 1,338,359 unique spans. |
+| Zero missing sampled spans within the defined drain period | Met. All 1,338,359 audited IDs matched after 11.5 seconds of drain. There were zero unexpected IDs or visible duplicate rows. The pilot, separate loss test, and controlled recovery test also reconciled every audited ID. |
 | Webhook receipt within 30 seconds of a qualifying breach | Verified in one fast-rule trial. Receipt was 5.085 seconds after the first qualifying evaluation. |

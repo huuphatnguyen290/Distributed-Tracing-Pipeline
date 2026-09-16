@@ -90,7 +90,7 @@ The acceptance targets are one million unique spans during an hour of real check
 | Run | Observed result |
 | --- | --- |
 | 15-second checkout pilot | 8,367 unique spans persisted, with zero missing and zero unexpected IDs after drain. |
-| One-hour checkout benchmark | 299,008 unique spans persisted. 669,740 of 968,748 audited IDs were still missing after 150 seconds of drain. The one-million-span and zero-loss targets were missed. |
+| [One-hour checkout benchmark](benchmarks/results/ingestion-2026-12-06T15-36-41-730Z-18dd4836c84ecb60.json) | 1,338,359 unique spans persisted from 43,200 checkout requests. All audited IDs matched within 11.5 seconds of drain. |
 | 18-second synthetic partition test | 14,400 spans persisted with 12 partitions and two consumers. Peak sampled group lag was 91 records. |
 | ClickHouse inserts | In the 10,000-row test, individual inserts averaged about 57 rows/s. Batches of 1,000 averaged about 29,182 rows/s with a 46.2 ms p95 insert call. |
 | ClickHouse queries | Across the 100,000-span and 1,000,000-span datasets, the slowest warm-query p95 was 741.3 ms. |
@@ -100,7 +100,7 @@ The acceptance targets are one million unique spans during an hour of real check
 
 The dashboard reads the summaries in [benchmarks/results](benchmarks/results/). Each published result has a matching `raw/<run>/evidence.tar.gz` containing its requests, samples, and other measurements. The checkout pilot is a short-run throughput measurement.
 
-The one-hour run included approximately 16 minutes of stack unavailability and 11,801 network failures. The brokers returned, but neither span consumer restarted under the chaos profile used for that run. The experiment now disables automatic restart only while it intentionally kills a selected worker. Docker Desktop currently reports a disk-space error starting its engine, and the sustained rerun is pending.
+The passing one-hour run used 12 checkout requests per second, 100% sampling, a 30-second warm-up, and a 150-second drain limit. Peak sampled Kafka group lag was 241 records. The initial run had approximately 16 minutes of stack unavailability, and both span consumers stayed stopped after the brokers returned. That run persisted 299,008 of 968,748 audited IDs. Its evidence is retained. The chaos runner now disables automatic restart only while it intentionally kills a selected worker.
 
 - [Benchmark and load-test commands](docs/BENCHMARKS.md)
 - [Chaos scenarios A–H](docs/CHAOS.md)
