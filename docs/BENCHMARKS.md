@@ -45,6 +45,8 @@ For F, start the [chaos stack](CHAOS.md) with the audit override. The runner kil
 
 For G, repeat the matrix at multiple checkout rates. Inject 503s directly on the gateway checkout route and retain the observed 5xx share. A low failure probability may never qualify. Trials correlate firing transitions in ClickHouse with webhook receipts and report onset to receipt, first qualifying evaluation to receipt, transition to send, and webhook delivery. Raw evidence includes SLO evaluation rows, query durations, sampled scheduling delay, and span-end-to-consumer-decode latency. For repeated fast-rule trials, start a clean stack with `SLO_RULES_FILE=./configs/slo-fast-benchmark.yaml`. It preserves the normal fast threshold and uses only the fast rule, so recovery is measurable within minutes. Use the default SLO file to measure the combined production-style policy.
 
+The published [five-probability sweep](../benchmarks/results/alerts-2026-12-06T17-12-37-753Z-261546b649be2010.json) ran at 20 checkouts per second, with a 15-second warm-up, a 25-second fault, and a 75-second recovery interval. Full checkout unavailability was also measured at 10 and 15 requests per second. All six qualifying breaches produced firing and resolution receipts. The 1% injection produced 1.2% HTTP 5xx responses and stayed below the firing threshold.
+
 ## Evidence and interpretation
 
 Each run writes one summary under `benchmarks/results` for the dashboard, plus a directory under `benchmarks/results/raw` for workload responses, samples, and case-specific evidence. `BENCHMARK_RESULTS_DIR` can redirect local output. The dashboard only mounts the default directory.

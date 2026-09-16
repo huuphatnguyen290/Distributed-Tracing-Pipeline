@@ -84,7 +84,7 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` don
 ### Phase 11 — Performance engineering
 - [x] Business-request load generator (seeded)
 - [x] Synthetic OTLP generator (clearly labeled)
-- [!] Benchmarks A–G implemented with raw artifact output. Live evidence covers all seven cases, a four-rate checkout sweep, both one-hour runs, all 20 Kafka partition and consumer configurations, and ClickHouse queries through five million spans. The notification sweep remains open.
+- [x] Benchmarks A–G implemented and measured with raw artifacts. Results cover the checkout rate sweep and both one-hour runs, all 20 Kafka configurations, ClickHouse queries through five million spans, and the five-probability notification sweep with full-outage trials at 10, 15, and 20 requests per second.
 - [x] Span-loss reconciliation implemented and verified on live audited checkout traffic.
 
 ### Phase 12 — Production readiness
@@ -105,4 +105,4 @@ The initial one-hour run had 11,801 network failures during approximately 16 min
 | --- | --- |
 | At least 1,000,000 unique spans during one hour of business traffic | Met. The sustained run persisted 1,338,359 unique spans. |
 | Zero missing sampled spans within the defined drain period | Met. All 1,338,359 audited IDs matched after 11.5 seconds of drain. There were zero unexpected IDs or visible duplicate rows. The pilot, separate loss test, and controlled recovery test also reconciled every audited ID. |
-| Webhook receipt within 30 seconds of a qualifying breach | Verified in one fast-rule trial. Receipt was 5.085 seconds after the first qualifying evaluation. |
+| Webhook receipt within 30 seconds of a qualifying breach | Met in all six qualifying fast-rule trials. Receipts arrived 5.085–5.168 seconds after the first qualifying evaluation, and each incident delivered a resolution. |

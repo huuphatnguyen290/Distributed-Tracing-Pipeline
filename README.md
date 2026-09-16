@@ -97,7 +97,7 @@ The acceptance targets are one million unique spans during an hour of real check
 | ClickHouse queries | Across the 100,000-span and 1,000,000-span datasets, the slowest warm-query p95 was 741.3 ms. At [five million spans](benchmarks/results/queries-2026-12-06T16-42-40-847Z-596320ec4036a20d.json), error trace search had a warm p95 of 6.11 seconds and trace lookup had a warm p95 of 30.4 ms. |
 | 35-second audited span loss test | 10,845 unique spans persisted, with zero missing and zero unexpected IDs. |
 | Two-minute failure and recovery run | 37,177 unique spans persisted with zero missing IDs after a worker crash, a broker outage, and a ClickHouse interruption. Peak sampled lag was 2,431 records. |
-| Checkout availability breach | The webhook received the alert 5.085 seconds after the first qualifying evaluation and 7.022 seconds after fault onset. It also received the resolution. |
+| Checkout availability breach | Six qualifying trials delivered webhooks 5.085–5.168 seconds after the first qualifying evaluation and 7.022–15.450 seconds after fault onset. All six delivered a resolution. The 1% injection did not qualify. |
 
 The dashboard reads the summaries in [benchmarks/results](benchmarks/results/). Each published result has a matching `raw/<run>/evidence.tar.gz` containing its requests, samples, and other measurements. The pilot and 25-second trials describe rates over their own load windows.
 
