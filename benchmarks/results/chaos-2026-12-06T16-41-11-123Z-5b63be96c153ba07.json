@@ -1,0 +1,52 @@
+{
+  "benchmark": "chaos-D",
+  "title": "Order service stops",
+  "config": {
+    "seconds": 16,
+    "rate": 10,
+    "peakRate": 100,
+    "seed": 42,
+    "warmup": 10,
+    "recovery": 14,
+    "errorRate": 0.1,
+    "latency": 500
+  },
+  "summary": [
+    {
+      "key": "sent",
+      "label": "Requests during fault",
+      "value": 160
+    },
+    {
+      "key": "skipped",
+      "label": "Skipped workload slots",
+      "value": 0
+    },
+    {
+      "key": "latencyP95Ms",
+      "label": "Request p95 during fault",
+      "value": 8003.0736000000015,
+      "unit": "ms"
+    },
+    {
+      "key": "http-503",
+      "label": "HTTP 503",
+      "value": 4
+    },
+    {
+      "key": "http-504",
+      "label": "HTTP 504",
+      "value": 156
+    }
+  ],
+  "schemaVersion": 1,
+  "startedAt": "2026-12-06T16:41:11.123Z",
+  "finishedAt": "2026-12-06T16:42:00.282Z",
+  "environment": {
+    "platform": "win32",
+    "node": "v26.14.0",
+    "cpus": 16,
+    "memoryBytes": 33405853696
+  },
+  "rawArtifacts": "raw/chaos-2026-12-06T16-41-11-123Z-5b63be96c153ba07"
+}

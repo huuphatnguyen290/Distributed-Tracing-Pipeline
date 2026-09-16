@@ -1,0 +1,57 @@
+{
+  "benchmark": "chaos-B",
+  "title": "Payment HTTP failures",
+  "config": {
+    "seconds": 16,
+    "rate": 10,
+    "peakRate": 100,
+    "seed": 42,
+    "warmup": 10,
+    "recovery": 14,
+    "errorRate": 0.5,
+    "latency": 500
+  },
+  "summary": [
+    {
+      "key": "sent",
+      "label": "Requests during fault",
+      "value": 160
+    },
+    {
+      "key": "skipped",
+      "label": "Skipped workload slots",
+      "value": 0
+    },
+    {
+      "key": "latencyP95Ms",
+      "label": "Request p95 during fault",
+      "value": 133.04320000000007,
+      "unit": "ms"
+    },
+    {
+      "key": "http-201",
+      "label": "HTTP 201",
+      "value": 114
+    },
+    {
+      "key": "http-402",
+      "label": "HTTP 402",
+      "value": 7
+    },
+    {
+      "key": "http-503",
+      "label": "HTTP 503",
+      "value": 39
+    }
+  ],
+  "schemaVersion": 1,
+  "startedAt": "2026-12-06T16:39:46.340Z",
+  "finishedAt": "2026-12-06T16:40:26.367Z",
+  "environment": {
+    "platform": "win32",
+    "node": "v26.14.0",
+    "cpus": 16,
+    "memoryBytes": 33405853696
+  },
+  "rawArtifacts": "raw/chaos-2026-12-06T16-39-46-340Z-2ccc677ce995718d"
+}

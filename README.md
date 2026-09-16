@@ -91,14 +91,15 @@ The acceptance targets are one million unique spans during an hour of real check
 | --- | --- |
 | 15-second checkout pilot | 8,367 unique spans persisted, with zero missing and zero unexpected IDs after drain. |
 | [One-hour checkout benchmark](benchmarks/results/ingestion-2026-12-06T15-36-41-730Z-18dd4836c84ecb60.json) | 1,338,359 unique spans persisted from 43,200 checkout requests. All audited IDs matched within 11.5 seconds of drain. |
+| Four 25-second checkout rate trials | About 103,000, 254,000, 504,000, and 2.01 million spans per hour at the measured rates. All audited IDs matched in each trial. |
 | 18-second synthetic partition test | 14,400 spans persisted with 12 partitions and two consumers. Peak sampled group lag was 91 records. |
 | ClickHouse inserts | In the 10,000-row test, individual inserts averaged about 57 rows/s. Batches of 1,000 averaged about 29,182 rows/s with a 46.2 ms p95 insert call. |
-| ClickHouse queries | Across the 100,000-span and 1,000,000-span datasets, the slowest warm-query p95 was 741.3 ms. |
+| ClickHouse queries | Across the 100,000-span and 1,000,000-span datasets, the slowest warm-query p95 was 741.3 ms. At [five million spans](benchmarks/results/queries-2026-12-06T16-42-40-847Z-596320ec4036a20d.json), error trace search had a warm p95 of 6.11 seconds and trace lookup had a warm p95 of 30.4 ms. |
 | 35-second audited span loss test | 10,845 unique spans persisted, with zero missing and zero unexpected IDs. |
 | Two-minute failure and recovery run | 37,177 unique spans persisted with zero missing IDs after a worker crash, a broker outage, and a ClickHouse interruption. Peak sampled lag was 2,431 records. |
 | Checkout availability breach | The webhook received the alert 5.085 seconds after the first qualifying evaluation and 7.022 seconds after fault onset. It also received the resolution. |
 
-The dashboard reads the summaries in [benchmarks/results](benchmarks/results/). Each published result has a matching `raw/<run>/evidence.tar.gz` containing its requests, samples, and other measurements. The checkout pilot is a short-run throughput measurement.
+The dashboard reads the summaries in [benchmarks/results](benchmarks/results/). Each published result has a matching `raw/<run>/evidence.tar.gz` containing its requests, samples, and other measurements. The pilot and 25-second trials describe rates over their own load windows.
 
 The passing one-hour run used 12 checkout requests per second, 100% sampling, a 30-second warm-up, and a 150-second drain limit. Peak sampled Kafka group lag was 241 records. The initial run had approximately 16 minutes of stack unavailability, and both span consumers stayed stopped after the brokers returned. That run persisted 299,008 of 968,748 audited IDs. Its evidence is retained. The chaos runner now disables automatic restart only while it intentionally kills a selected worker.
 

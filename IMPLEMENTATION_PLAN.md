@@ -79,12 +79,12 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` don
 - [x] TracePulse dashboard (9 pages)
 
 ### Phase 10 — Chaos engineering
-- [!] Fault scenarios A–H scripted and documented. The recovery benchmark exercised broker loss, a worker crash, and a database interruption during live checkout traffic. Other scenarios have their own repeatable commands.
+- [x] Fault scenarios A–H scripted, documented, and exercised live. The recovery benchmark covered broker loss, a worker crash, and a database interruption. The chaos CLI verified payment latency and errors, inventory timeouts, Order Service recovery, and a 40-request-per-second spike.
 
 ### Phase 11 — Performance engineering
 - [x] Business-request load generator (seeded)
 - [x] Synthetic OTLP generator (clearly labeled)
-- [!] Benchmarks A–G implemented with raw artifact output. Live results for all seven cases and both one-hour runs are recorded. The full parameter matrix remains open.
+- [!] Benchmarks A–G implemented with raw artifact output. Live evidence covers all seven cases, a four-rate checkout sweep, both one-hour runs, and ClickHouse queries through five million spans. The partition and notification sweeps remain open.
 - [x] Span-loss reconciliation implemented and verified on live audited checkout traffic.
 
 ### Phase 12 — Production readiness

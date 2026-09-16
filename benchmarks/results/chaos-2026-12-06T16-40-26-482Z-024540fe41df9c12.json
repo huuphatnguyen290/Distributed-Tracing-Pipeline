@@ -1,0 +1,47 @@
+{
+  "benchmark": "chaos-C",
+  "title": "Inventory timeouts",
+  "config": {
+    "seconds": 16,
+    "rate": 10,
+    "peakRate": 100,
+    "seed": 42,
+    "warmup": 10,
+    "recovery": 14,
+    "errorRate": 0.1,
+    "latency": 500
+  },
+  "summary": [
+    {
+      "key": "sent",
+      "label": "Requests during fault",
+      "value": 160
+    },
+    {
+      "key": "skipped",
+      "label": "Skipped workload slots",
+      "value": 0
+    },
+    {
+      "key": "latencyP95Ms",
+      "label": "Request p95 during fault",
+      "value": 4644.7449,
+      "unit": "ms"
+    },
+    {
+      "key": "http-504",
+      "label": "HTTP 504",
+      "value": 160
+    }
+  ],
+  "schemaVersion": 1,
+  "startedAt": "2026-12-06T16:40:26.482Z",
+  "finishedAt": "2026-12-06T16:41:11.014Z",
+  "environment": {
+    "platform": "win32",
+    "node": "v26.14.0",
+    "cpus": 16,
+    "memoryBytes": 33405853696
+  },
+  "rawArtifacts": "raw/chaos-2026-12-06T16-40-26-482Z-024540fe41df9c12"
+}

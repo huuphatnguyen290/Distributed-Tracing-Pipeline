@@ -47,6 +47,8 @@ For G, repeat the matrix at multiple checkout rates. Inject 503s directly on the
 
 Each run writes one summary under `benchmarks/results` for the dashboard, plus a directory under `benchmarks/results/raw` for workload responses, samples, and case-specific evidence. `BENCHMARK_RESULTS_DIR` can redirect local output. The dashboard only mounts the default directory.
 
+Published audit archives may include only CSV rows matching the run's trace ID prefix. Those rows retain all expected IDs used in reconciliation.
+
 The loss check uses the set of sampled, completed span IDs recorded by the four business processes and the set of corresponding ClickHouse IDs. It separately reports missing and unexpected IDs and physical duplicate rows present at reconciliation. Background merges can remove physical duplicates before a sample. The drain is bounded by `--drain-seconds`. The run includes request completion, a stable audit observation, and the final storage read. The audit excludes warm-up spans through the separate run prefix. Kafka and SDK counters describe their respective stages and may include background traffic.
 
 Peak CPU, memory, and lag are the largest sampled values. Counter resets, missing samples, and shortened runs limit what those values support. Inspect the raw records before using a result to make an acceptance claim.
