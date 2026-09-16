@@ -84,20 +84,22 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` don
 ### Phase 11 — Performance engineering
 - [x] Business-request load generator (seeded)
 - [x] Synthetic OTLP generator (clearly labeled)
-- [!] Benchmarks A–G implemented with raw artifact output. Live results for all seven cases are recorded. The full parameter matrix and sustained run remain open.
+- [!] Benchmarks A–G implemented with raw artifact output. Live results for all seven cases and the failed one-hour run are recorded. The full parameter matrix and a clean sustained rerun remain open.
 - [x] Span-loss reconciliation implemented and verified on live audited checkout traffic.
 
 ### Phase 12 — Production readiness
 - [!] GitHub Actions CI added with container integration, replicated failover, waterfall screenshot, and alert recovery checks. Hosted execution is pending.
 - [x] Documentation and learning guide
-- [ ] Measured results recorded (no fabricated numbers)
+- [x] Measured results recorded, including missed targets and the original raw evidence
 
 ## Measured results
 
-All 220 unit tests and 26 container integration tests passed. The isolated replicated stack served a checkout trace with 31 spans across all four services. [Benchmark results](benchmarks/results/) contains summaries and raw evidence.
+All 223 unit tests passed. The 26 container integration tests passed during the live verification. The isolated replicated stack served a checkout trace with 31 spans across all four services. [Benchmark results](benchmarks/results/) contains summaries and raw evidence.
+
+The recorded one-hour run sent 43,200 checkout requests, including 11,801 network failures during approximately 16 minutes of unavailability. When the stack returned, the chaos profile kept the span consumers stopped. The recovery script now changes the restart policy only for the selected worker during an intentional kill, then restores it. Benchmark reports also withhold counter deltas across observed restarts or scrape gaps. The original raw counters are retained with the failed run. Docker Desktop reported insufficient disk space while initializing its Linux engine during rerun preparation.
 
 | Acceptance target | Evidence |
 | --- | --- |
-| At least 1,000,000 unique spans during one hour of business traffic | Sustained run pending. The 15-second pilot stored 8,367 unique spans. |
-| Zero missing sampled spans within the defined drain period | Zero of 8,367 audited IDs missing in the pilot, zero of 10,845 in the loss test, and zero of 37,177 in the controlled recovery test. |
+| At least 1,000,000 unique spans during one hour of business traffic | Missed. The one-hour run persisted 299,008 unique spans. |
+| Zero missing sampled spans within the defined drain period | Missed in the sustained run. 669,740 of 968,748 audited IDs were still missing after 150 seconds of drain. The pilot, separate loss test, and controlled recovery test reconciled every audited ID. |
 | Webhook receipt within 30 seconds of a qualifying breach | Verified in one fast-rule trial. Receipt was 5.085 seconds after the first qualifying evaluation. |

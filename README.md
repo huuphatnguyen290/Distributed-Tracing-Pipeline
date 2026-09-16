@@ -90,6 +90,7 @@ The acceptance targets are one million unique spans during an hour of real check
 | Run | Observed result |
 | --- | --- |
 | 15-second checkout pilot | 8,367 unique spans persisted, with zero missing and zero unexpected IDs after drain. |
+| One-hour checkout benchmark | 299,008 unique spans persisted. 669,740 of 968,748 audited IDs were still missing after 150 seconds of drain. The one-million-span and zero-loss targets were missed. |
 | 18-second synthetic partition test | 14,400 spans persisted with 12 partitions and two consumers. Peak sampled group lag was 91 records. |
 | ClickHouse inserts | In the 10,000-row test, individual inserts averaged about 57 rows/s. Batches of 1,000 averaged about 29,182 rows/s with a 46.2 ms p95 insert call. |
 | ClickHouse queries | Across the 100,000-span and 1,000,000-span datasets, the slowest warm-query p95 was 741.3 ms. |
@@ -98,6 +99,8 @@ The acceptance targets are one million unique spans during an hour of real check
 | Checkout availability breach | The webhook received the alert 5.085 seconds after the first qualifying evaluation and 7.022 seconds after fault onset. It also received the resolution. |
 
 The dashboard reads the summaries in [benchmarks/results](benchmarks/results/). Each published result has a matching `raw/<run>/evidence.tar.gz` containing its requests, samples, and other measurements. The checkout pilot is a short-run throughput measurement.
+
+The one-hour run included approximately 16 minutes of stack unavailability and 11,801 network failures. The brokers returned, but neither span consumer restarted under the chaos profile used for that run. The experiment now disables automatic restart only while it intentionally kills a selected worker. Docker Desktop currently reports a disk-space error starting its engine, and the sustained rerun is pending.
 
 - [Benchmark and load-test commands](docs/BENCHMARKS.md)
 - [Chaos scenarios A–H](docs/CHAOS.md)
