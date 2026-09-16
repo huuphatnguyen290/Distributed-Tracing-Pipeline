@@ -84,7 +84,7 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` don
 ### Phase 11 — Performance engineering
 - [x] Business-request load generator (seeded)
 - [x] Synthetic OTLP generator (clearly labeled)
-- [!] Benchmarks A–G implemented with raw artifact output. Live evidence covers all seven cases, a four-rate checkout sweep, both one-hour runs, and ClickHouse queries through five million spans. The partition and notification sweeps remain open.
+- [!] Benchmarks A–G implemented with raw artifact output. Live evidence covers all seven cases, a four-rate checkout sweep, both one-hour runs, all 20 Kafka partition and consumer configurations, and ClickHouse queries through five million spans. The notification sweep remains open.
 - [x] Span-loss reconciliation implemented and verified on live audited checkout traffic.
 
 ### Phase 12 — Production readiness
