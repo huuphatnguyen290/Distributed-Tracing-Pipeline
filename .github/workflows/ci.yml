@@ -33,7 +33,8 @@ jobs:
           docker compose -f docker-compose.yml -f docker-compose.benchmark.yml -f docker-compose.audit.yml config --quiet
           docker compose -f docker-compose.yml -f docker-compose.benchmark.yml -f docker-compose.chaos.yml -f docker-compose.audit.yml config --quiet
   end-to-end:
-    runs-on: ubuntu-latest
+    # Ubuntu 24.04 is supported by the pinned Playwright release.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       SLO_RULES_FILE: ./configs/slo-fast-benchmark.yaml
