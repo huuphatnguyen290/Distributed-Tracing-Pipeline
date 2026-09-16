@@ -1,0 +1,105 @@
+# Use alongside docker-compose.yml with a dedicated Compose project.
+name: tracepulse-benchmark
+
+x-broker-env: &broker-env
+  CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+  KAFKA_PROCESS_ROLES: broker,controller
+  KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+  KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+  KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+  KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+  KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093,2@kafka-2:9093,3@kafka-3:9093
+  KAFKA_DEFAULT_REPLICATION_FACTOR: 3
+  KAFKA_MIN_INSYNC_REPLICAS: 2
+  KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 3
+  KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 2
+  KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+  KAFKA_LOG_DIRS: /var/lib/kafka/data
+  KAFKA_HEAP_OPTS: ${BENCHMARK_KAFKA_HEAP_OPTS:--Xms256m -Xmx512m}
+
+x-broker-resources: &broker-resources
+  resources:
+    limits:
+      cpus: '${BENCHMARK_KAFKA_CPUS:-1.0}'
+      memory: ${BENCHMARK_KAFKA_MEMORY:-1G}
+
+x-broker: &broker
+  image: apache/kafka:4.4.0
+  restart: unless-stopped
+  deploy: *broker-resources
+  healthcheck:
+    test:
+      - CMD-SHELL
+      - /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1
+    interval: 5s
+    timeout: 10s
+    retries: 30
+
+x-bootstrap: &bootstrap kafka:9092,kafka-2:9092,kafka-3:9092
+
+x-kafka-client-health: &kafka-client-health
+  test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:$${PORT}/ready > /dev/null || exit 1']
+  interval: 5s
+  timeout: 3s
+  retries: 20
+
+services:
+  kafka:
+    deploy: *broker-resources
+    environment:
+      <<: *broker-env
+      KAFKA_NODE_ID: 1
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:9094
+  kafka-2:
+    <<: *broker
+    environment:
+      <<: *broker-env
+      KAFKA_NODE_ID: 2
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-2:9092,EXTERNAL://localhost:9095
+    ports: ['127.0.0.1:9095:9094']
+    volumes: [kafka-2-data:/var/lib/kafka/data]
+  kafka-3:
+    <<: *broker
+    environment:
+      <<: *broker-env
+      KAFKA_NODE_ID: 3
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka-3:9092,EXTERNAL://localhost:9096
+    ports: ['127.0.0.1:9096:9094']
+    volumes: [kafka-3-data:/var/lib/kafka/data]
+  kafka-init:
+    depends_on:
+      kafka-2: { condition: service_healthy }
+      kafka-3: { condition: service_healthy }
+    environment:
+      KAFKA_BOOTSTRAP: *bootstrap
+      TOPIC_REPLICATION_FACTOR: 3
+      TOPIC_MIN_ISR: 2
+      TRACE_TOPIC_PARTITIONS: ${TRACE_TOPIC_PARTITIONS:-12}
+  otel-collector:
+    environment:
+      KAFKA_BROKERS: *bootstrap
+  span-consumer:
+    scale: ${BENCHMARK_CONSUMERS:-2}
+    ports: !reset []
+    healthcheck: *kafka-client-health
+    environment:
+      KAFKA_BROKERS: *bootstrap
+  slo-engine:
+    environment:
+      KAFKA_BROKERS: *bootstrap
+  observability-api:
+    environment:
+      SPAN_CONSUMER_DISCOVERY: span-consumer
+  alert-service:
+    healthcheck: *kafka-client-health
+    environment:
+      KAFKA_BROKERS: *bootstrap
+      ALERT_WEBHOOK_URL: http://webhook-receiver:4900/webhooks/alerts
+      DISCORD_WEBHOOK_URL: ''
+      PAGERDUTY_ROUTING_KEY: ''
+      ALERTMANAGER_URL: ''
+
+volumes:
+  kafka-2-data:
+  kafka-3-data:

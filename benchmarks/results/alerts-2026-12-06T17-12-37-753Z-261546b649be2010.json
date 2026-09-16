@@ -1,0 +1,130 @@
+{
+  "benchmark": "G",
+  "title": "Availability breach notification latency",
+  "config": {
+    "rates": [
+      0.01,
+      0.05,
+      0.1,
+      0.25,
+      1
+    ],
+    "trials": 1,
+    "rate": 20,
+    "seconds": 25,
+    "warmup": 15,
+    "seed": 42,
+    "recovery": 75,
+    "requireRecovery": true,
+    "requireNotification": true,
+    "rulesFile": "./configs/slo-fast-benchmark.yaml"
+  },
+  "passed": true,
+  "summary": [
+    {
+      "key": "trials",
+      "label": "Trials",
+      "value": 5
+    },
+    {
+      "key": "qualified",
+      "label": "Persisted firing transitions",
+      "value": 4
+    },
+    {
+      "key": "notifications",
+      "label": "Qualifying notifications recorded",
+      "value": 4
+    },
+    {
+      "key": "noNotification",
+      "label": "Firing transitions without a receipt",
+      "value": 0
+    },
+    {
+      "key": "qualifying-p50",
+      "label": "Qualifying evaluation to receipt p50",
+      "value": 5147,
+      "unit": "ms"
+    },
+    {
+      "key": "alertLatencyP95Ms",
+      "label": "Qualifying evaluation to receipt p95",
+      "value": 5168,
+      "unit": "ms"
+    },
+    {
+      "key": "qualifying-p99",
+      "label": "Qualifying evaluation to receipt p99",
+      "value": 5168,
+      "unit": "ms"
+    },
+    {
+      "key": "qualifying-max",
+      "label": "Qualifying evaluation to receipt max",
+      "value": 5168,
+      "unit": "ms"
+    },
+    {
+      "key": "onset-p50",
+      "label": "Failure onset to receipt p50",
+      "value": 10163,
+      "unit": "ms"
+    },
+    {
+      "key": "onset-p95",
+      "label": "Failure onset to receipt p95",
+      "value": 15450,
+      "unit": "ms"
+    },
+    {
+      "key": "onset-p99",
+      "label": "Failure onset to receipt p99",
+      "value": 15450,
+      "unit": "ms"
+    },
+    {
+      "key": "onset-max",
+      "label": "Failure onset to receipt max",
+      "value": 15450,
+      "unit": "ms"
+    },
+    {
+      "key": "delivery-p50",
+      "label": "Webhook send to receipt p50",
+      "value": 1,
+      "unit": "ms"
+    },
+    {
+      "key": "delivery-p95",
+      "label": "Webhook send to receipt p95",
+      "value": 3,
+      "unit": "ms"
+    },
+    {
+      "key": "delivery-p99",
+      "label": "Webhook send to receipt p99",
+      "value": 3,
+      "unit": "ms"
+    },
+    {
+      "key": "delivery-max",
+      "label": "Webhook send to receipt max",
+      "value": 3,
+      "unit": "ms"
+    }
+  ],
+  "notes": [
+    "Threshold timing begins at the first qualifying engine evaluation. No notification can be the expected outcome below the configured threshold. See the recorded evaluation rows for individual trial evidence."
+  ],
+  "schemaVersion": 1,
+  "startedAt": "2026-12-06T17:12:37.753Z",
+  "finishedAt": "2026-12-06T17:22:53.404Z",
+  "environment": {
+    "platform": "win32",
+    "node": "v26.14.0",
+    "cpus": 16,
+    "memoryBytes": 33405853696
+  },
+  "rawArtifacts": "raw/alerts-2026-12-06T17-12-37-753Z-261546b649be2010"
+}

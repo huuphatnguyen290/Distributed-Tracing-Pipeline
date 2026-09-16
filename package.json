@@ -9,7 +9,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "tsc -b",
+    "build": "tsc -b && tsc -p scripts/tsconfig.json",
     "clean": "tsc -b --clean",
     "typecheck": "tsc -b --pretty",
     "lint": "eslint .",
@@ -18,7 +18,18 @@
     "test": "vitest run --project unit",
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
-    "test:watch": "vitest --project unit"
+    "test:watch": "vitest --project unit",
+    "test:smoke": "node --env-file-if-exists=.env scripts/dist/smoke.js",
+    "load:checkout": "node --env-file-if-exists=.env scripts/dist/main.js load",
+    "load:synthetic": "node --env-file-if-exists=.env scripts/dist/main.js synthetic",
+    "chaos": "node --env-file-if-exists=.env scripts/dist/chaos-cli.js",
+    "benchmark:ingestion": "node --env-file-if-exists=.env scripts/dist/main.js ingestion",
+    "benchmark:partitions": "node --env-file-if-exists=.env scripts/dist/main.js partitions",
+    "benchmark:inserts": "node --env-file-if-exists=.env scripts/dist/main.js inserts",
+    "benchmark:queries": "node --env-file-if-exists=.env scripts/dist/main.js queries",
+    "benchmark:loss": "node --env-file-if-exists=.env scripts/dist/main.js loss",
+    "benchmark:recovery": "node --env-file-if-exists=.env scripts/dist/main.js recovery",
+    "benchmark:alerts": "node --env-file-if-exists=.env scripts/dist/main.js alerts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

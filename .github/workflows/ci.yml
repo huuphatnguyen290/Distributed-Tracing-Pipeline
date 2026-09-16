@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --global pnpm@12.26.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm build
+      - run: pnpm --filter @tracepulse/dashboard build
+      - run: pnpm test:unit
+      - run: pnpm test:integration
+      - name: Validate Compose variants
+        run: |
+          docker compose --profile monitoring config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.benchmark.yml -f docker-compose.audit.yml config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.benchmark.yml -f docker-compose.chaos.yml -f docker-compose.audit.yml config --quiet
+  end-to-end:
+    # Use the Edge installation included in the Ubuntu 24.04 runner image.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SLO_RULES_FILE: ./configs/slo-fast-benchmark.yaml
+      BENCHMARK_RESULTS_DIR: tests/artifacts/results
+      COMPOSE_FILE: docker-compose.yml:docker-compose.benchmark.yml:docker-compose.chaos.yml
+      COMPOSE_PROJECT_NAME: tracepulse-chaos
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --global pnpm@12.26.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Start services
+        run: docker compose up --build --wait --wait-timeout 240
+      - name: Verify propagated spans
+        run: |
+          mkdir -p tests/artifacts
+          trace_id="$(node scripts/dist/smoke.js)"
+          printf '%s\n' "$trace_id" > tests/artifacts/trace-id.txt
+      - name: Capture the live waterfall
+        timeout-minutes: 2
+        run: |
+          trace_id="$(cat tests/artifacts/trace-id.txt)"
+          pnpm dlx playwright@1.59.1 screenshot --channel msedge --timeout 30000 \
+            --viewport-size '1440,1000' --wait-for-selector '.wf-service >> text=/^payment-service$/' \
+            "http://localhost:8080/traces/$trace_id" tests/artifacts/waterfall.png
+      - name: Verify replication and continue ingesting with one broker down
+        run: |
+          kafka_cli() {
+            tool="$1"
+            shift
+            docker compose exec -T kafka-2 "/opt/kafka/bin/$tool.sh" --bootstrap-server kafka-2:9092 "$@"
+          }
+          kafka_cli kafka-topics --describe --topic telemetry.traces.raw > tests/artifacts/kafka-topic.txt
+          grep -q 'ReplicationFactor: 3' tests/artifacts/kafka-topic.txt
+          grep -q 'min.insync.replicas=2' tests/artifacts/kafka-topic.txt
+          assigned=false
+          for attempt in {1..12}; do
+            if kafka_cli kafka-consumer-groups --describe --group tracepulse-span-consumer --members --verbose > tests/artifacts/kafka-members.txt &&
+              awk '$1 == "tracepulse-span-consumer" {members++; partitions += $5} END {exit !(members == 2 && partitions == 12)}' tests/artifacts/kafka-members.txt; then
+              assigned=true
+              break
+            fi
+            sleep 2
+          done
+          test "$assigned" = true
+          trap 'docker compose start kafka' EXIT
+          docker compose stop kafka
+          node scripts/dist/smoke.js > tests/artifacts/trace-id-after-broker-stop.txt
+      - name: Verify checkout breach, webhook delivery and recovery
+        run: pnpm benchmark:alerts --error-rates 1 --rate 15 --warmup-seconds 15 --duration-seconds 25 --recovery-seconds 80 --require-notification --require-recovery
+      - name: Retain end-to-end evidence
+        if: always()
+        run: |
+          mkdir -p tests/artifacts
+          docker compose logs --no-color > tests/artifacts/compose.log
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: tracepulse-end-to-end
+          path: tests/artifacts/
+      - name: Stop CI services
+        if: always()
+        run: docker compose down --volumes

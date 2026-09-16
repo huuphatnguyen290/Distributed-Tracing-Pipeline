@@ -1,0 +1,232 @@
+{
+  "benchmark": "B",
+  "title": "Kafka partition scaling (synthetic)",
+  "config": {
+    "load": {
+      "profile": "constant",
+      "rate": 250,
+      "peakRate": 250,
+      "concurrency": 200,
+      "seconds": 20
+    },
+    "seed": 42,
+    "warmup": 5,
+    "sampling": 1,
+    "spansPerTrace": 8,
+    "stack": "benchmark",
+    "synthetic": true,
+    "drain": 55,
+    "target": 1000000,
+    "outage": 15,
+    "expectedPartitions": 4,
+    "expectedConsumers": 2,
+    "partitions": 4,
+    "consumers": 2,
+    "topic": "Topic: telemetry.traces.raw\tTopicId: HoLITUvUR4evc5rvT0Sszw\tPartitionCount: 4\tReplicationFactor: 3\tConfigs: compression.type=producer,min.insync.replicas=2,retention.ms=86400000,max.message.bytes=4194304,retention.bytes=2147483648\n\tTopic: telemetry.traces.raw\tPartition: 0\tLeader: 3\tReplicas: 3,1,2\tIsr: 3,1,2\tElr: \tLastKnownElr: \n\tTopic: telemetry.traces.raw\tPartition: 1\tLeader: 1\tReplicas: 1,2,3\tIsr: 1,2,3\tElr: \tLastKnownElr: \n\tTopic: telemetry.traces.raw\tPartition: 2\tLeader: 2\tReplicas: 2,3,1\tIsr: 2,3,1\tElr: \tLastKnownElr: \n\tTopic: telemetry.traces.raw\tPartition: 3\tLeader: 3\tReplicas: 3,1,2\tIsr: 3,1,2\tElr: \tLastKnownElr:",
+    "members": "GROUP                    CONSUMER-ID                                                   HOST            CLIENT-ID                #PARTITIONS     CURRENT-EPOCH   CURRENT-ASSIGNMENT       TARGET-EPOCH    TARGET-ASSIGNMENT   \ntracepulse-span-consumer tracepulse-span-consumer-08b21586-7c4a-4084-8b4e-0f8cb9c4f050 /172.21.0.14    tracepulse-span-consumer 2               -               telemetry.traces.raw:0,2 -               -                   \ntracepulse-span-consumer tracepulse-span-consumer-5917ac76-4612-4c34-b4d0-fee39d767175 /172.21.0.17    tracepulse-span-consumer 2               -               telemetry.traces.raw:1,3 -               -",
+    "tracePrefix": "2fd6548dafb2790b"
+  },
+  "passed": true,
+  "summary": [
+    {
+      "key": "sent",
+      "label": "Requests sent",
+      "value": 4997
+    },
+    {
+      "key": "schedulerSkips",
+      "label": "Workload slots skipped",
+      "value": 3
+    },
+    {
+      "key": "offeredSpans",
+      "label": "Synthetic spans offered",
+      "value": 39976
+    },
+    {
+      "key": "exportedSpans",
+      "label": "Collector export counter delta",
+      "value": 39976
+    },
+    {
+      "key": "kafkaRecords",
+      "label": "Consumer record counter delta",
+      "value": 4997
+    },
+    {
+      "key": "kafkaRecordsPerSecond",
+      "label": "Kafka records per second",
+      "value": 249.82810006874803
+    },
+    {
+      "key": "decodedSpans",
+      "label": "Consumer decode counter delta",
+      "value": 39976
+    },
+    {
+      "key": "uniqueSpans",
+      "label": "Unique spans persisted",
+      "value": 39976
+    },
+    {
+      "key": "spansPerSecond",
+      "label": "Unique spans per load second",
+      "value": 1998.6248005499842
+    },
+    {
+      "key": "spansPerHour",
+      "label": "Hourly equivalent",
+      "value": 7195049.281979944
+    },
+    {
+      "key": "drainStatus",
+      "label": "Drain status",
+      "value": "Settled"
+    },
+    {
+      "key": "missingSpans",
+      "label": "Missing span IDs",
+      "value": 0
+    },
+    {
+      "key": "unexpectedSpans",
+      "label": "Unexpected span IDs",
+      "value": 0
+    },
+    {
+      "key": "duplicates",
+      "label": "Extra rows visible before merges",
+      "value": 0
+    },
+    {
+      "key": "duplicateRate",
+      "label": "Visible duplicate row fraction",
+      "value": 0,
+      "unit": "ratio"
+    },
+    {
+      "key": "uniquePersistenceRate",
+      "label": "Expected IDs persisted",
+      "value": 1,
+      "unit": "ratio"
+    },
+    {
+      "key": "maxConsumerLag",
+      "label": "Peak sampled Kafka lag",
+      "value": 302
+    },
+    {
+      "key": "peakQueue",
+      "label": "Peak sampled collector queue",
+      "value": 0
+    },
+    {
+      "key": "queueCapacity",
+      "label": "Collector queue capacity",
+      "value": 50000
+    },
+    {
+      "key": "peakCpuPercent",
+      "label": "Peak container CPU",
+      "value": 103.23,
+      "unit": "%"
+    },
+    {
+      "key": "peakMemoryMb",
+      "label": "Peak container memory",
+      "value": 520.9,
+      "unit": "MiB"
+    },
+    {
+      "key": "httpP95",
+      "label": "Load request p95",
+      "value": 1.0062999999972817,
+      "unit": "ms"
+    },
+    {
+      "key": "decodeP50Ms",
+      "label": "Span end to decode p50",
+      "value": 135,
+      "unit": "ms"
+    },
+    {
+      "key": "decodeP95Ms",
+      "label": "Span end to decode p95",
+      "value": 226,
+      "unit": "ms"
+    },
+    {
+      "key": "decodeP99Ms",
+      "label": "Span end to decode p99",
+      "value": 261,
+      "unit": "ms"
+    },
+    {
+      "key": "ingestionP50Seconds",
+      "label": "Recent acknowledged insert p50 estimate",
+      "value": 0.7201513853184804,
+      "unit": "s"
+    },
+    {
+      "key": "ingestionP99Seconds",
+      "label": "Recent acknowledged insert p99 estimate",
+      "value": 1.9622011959730528,
+      "unit": "s"
+    }
+  ],
+  "series": {
+    "keys": [
+      {
+        "key": "lag",
+        "label": "Kafka lag"
+      },
+      {
+        "key": "queue",
+        "label": "Collector queue"
+      }
+    ],
+    "points": [
+      {
+        "time": "2026-12-06T16:55:30.416Z",
+        "lag": 0,
+        "queue": 0
+      },
+      {
+        "time": "2026-12-06T16:55:37.950Z",
+        "lag": 50,
+        "queue": 0
+      },
+      {
+        "time": "2026-12-06T16:55:45.867Z",
+        "lag": 302,
+        "queue": 0
+      },
+      {
+        "time": "2026-12-06T16:55:54.164Z",
+        "lag": 0,
+        "queue": 0
+      },
+      {
+        "time": "2026-12-06T16:55:57.564Z",
+        "lag": 0,
+        "queue": 0
+      }
+    ]
+  },
+  "notes": [
+    "Synthetic OTLP only. This run does not exercise checkout or its SDKs.",
+    "Hourly equivalent uses the offered traffic interval. Persisted counts include the drain period.",
+    "Kafka lag is sampled from committed group offsets. Physical duplicates can disappear during background merges.",
+    "Shared counters can include traffic outside the run prefix. Per-run counts use exact span IDs."
+  ],
+  "schemaVersion": 1,
+  "startedAt": "2026-12-06T16:55:15.953Z",
+  "finishedAt": "2026-12-06T16:56:01.048Z",
+  "environment": {
+    "platform": "win32",
+    "node": "v26.14.0",
+    "cpus": 16,
+    "memoryBytes": 33405853696
+  },
+  "rawArtifacts": "raw/partitions-2026-12-06T16-55-15-953Z-2fd6548dafb2790b"
+}

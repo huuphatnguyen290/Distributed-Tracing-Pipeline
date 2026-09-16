@@ -1,5 +1,5 @@
 import type { ClickHouseClient } from '@clickhouse/client';
-import { rangeParams, select } from './query.js';
+import { isoTime, rangeParams, select } from './query.js';
 import type { TimeRange } from './query.js';
 
 export const TRACE_SORTS = ['start_time', 'duration', 'span_count'] as const;
@@ -142,7 +142,7 @@ export async function searchTraces(
     total: Number(totals[0]?.total ?? 0),
     traces: rows.map((r) => ({
       traceId: r.trace_id,
-      startTime: r.t_start,
+      startTime: isoTime(r.t_start),
       durationMs: Number(r.duration_ms),
       spanCount: Number(r.span_count),
       errorSpanCount: Number(r.error_span_count),
@@ -153,7 +153,7 @@ export async function searchTraces(
       rootStatus: r.t_root_status || null,
       rootHttpStatus: r.t_root_http_status || null,
       hasRoot: r.t_has_root === 1,
-      lastIngestedAt: r.t_last_ingested_at,
+      lastIngestedAt: isoTime(r.t_last_ingested_at),
     })),
   };
 }
@@ -218,4 +218,26 @@ export async function getTraceSpans(
      LIMIT {max:UInt32}`,
     { id, start: bounds[0].lo, end: bounds[0].hi, max: MAX_TRACE_SPANS },
   );
+}
+
+export interface StoredSpanCounts {
+  /** Distinct (trace_id, span_id) pairs: what was actually kept. */
+  unique: number;
+  /** Stored rows before ReplacingMergeTree merges collapse redeliveries. */
+  rows: number;
+}
+
+/** Distinct and raw span rows whose spans started in the range. */
+export async function storedSpanCounts(
+  client: ClickHouseClient,
+  range: TimeRange,
+): Promise<StoredSpanCounts> {
+  const rows = await select<{ unique_spans: string; stored_rows: string }>(
+    client,
+    `SELECT uniqExact(trace_id, span_id) AS unique_spans, count() AS stored_rows
+     FROM trace_spans
+     WHERE start_time >= {from:DateTime64(3)} AND start_time < {to:DateTime64(3)}`,
+    rangeParams(range),
+  );
+  return { unique: Number(rows[0]?.unique_spans ?? 0), rows: Number(rows[0]?.stored_rows ?? 0) };
 }

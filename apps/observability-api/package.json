@@ -1,0 +1,20 @@
+{
+  "name": "@tracepulse/observability-api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "./dist/main.js",
+  "scripts": {
+    "build": "tsc -b",
+    "start": "node dist/main.js",
+    "dev": "tsx watch --conditions=tracepulse-source src/main.ts"
+  },
+  "dependencies": {
+    "@tracepulse/clickhouse-client": "workspace:*",
+    "@tracepulse/configuration": "workspace:*",
+    "@tracepulse/shared": "workspace:*",
+    "@tracepulse/trace-reconstruction": "workspace:*",
+    "fastify": "^5.12.8",
+    "zod": "^4.6.7"
+  }
+}

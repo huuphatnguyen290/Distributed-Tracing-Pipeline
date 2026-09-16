@@ -1,0 +1,232 @@
+{
+  "benchmark": "B",
+  "title": "Kafka partition scaling (synthetic)",
+  "config": {
+    "load": {
+      "profile": "constant",
+      "rate": 250,
+      "peakRate": 250,
+      "concurrency": 200,
+      "seconds": 20
+    },
+    "seed": 42,
+    "warmup": 5,
+    "sampling": 1,
+    "spansPerTrace": 8,
+    "stack": "benchmark",
+    "synthetic": true,
+    "drain": 55,
+    "target": 1000000,
+    "outage": 15,
+    "expectedPartitions": 1,
+    "expectedConsumers": 2,
+    "partitions": 1,
+    "consumers": 2,
+    "topic": "Topic: telemetry.traces.raw\tTopicId: bLFxzTn1Q3uka8jVYd1rpQ\tPartitionCount: 1\tReplicationFactor: 3\tConfigs: compression.type=producer,min.insync.replicas=2,retention.ms=86400000,max.message.bytes=4194304,retention.bytes=2147483648\n\tTopic: telemetry.traces.raw\tPartition: 0\tLeader: 2\tReplicas: 2,3,1\tIsr: 2,3,1\tElr: \tLastKnownElr:",
+    "members": "GROUP                    CONSUMER-ID                                                   HOST            CLIENT-ID                #PARTITIONS     CURRENT-EPOCH   CURRENT-ASSIGNMENT     TARGET-EPOCH    TARGET-ASSIGNMENT   \ntracepulse-span-consumer tracepulse-span-consumer-d369e41e-e226-4729-bd72-e1bd31628f06 /172.21.0.16    tracepulse-span-consumer 1               -               telemetry.traces.raw:0 -               -                   \ntracepulse-span-consumer tracepulse-span-consumer-1a6ee259-7422-4e11-bf15-8e289aaff144 /172.21.0.17    tracepulse-span-consumer 0               -               -                      -               -",
+    "tracePrefix": "9d971669e8f7c38d"
+  },
+  "passed": true,
+  "summary": [
+    {
+      "key": "sent",
+      "label": "Requests sent",
+      "value": 5000
+    },
+    {
+      "key": "schedulerSkips",
+      "label": "Workload slots skipped",
+      "value": 0
+    },
+    {
+      "key": "offeredSpans",
+      "label": "Synthetic spans offered",
+      "value": 40000
+    },
+    {
+      "key": "exportedSpans",
+      "label": "Collector export counter delta",
+      "value": 40000
+    },
+    {
+      "key": "kafkaRecords",
+      "label": "Consumer record counter delta",
+      "value": 5000
+    },
+    {
+      "key": "kafkaRecordsPerSecond",
+      "label": "Kafka records per second",
+      "value": 249.98784059143358
+    },
+    {
+      "key": "decodedSpans",
+      "label": "Consumer decode counter delta",
+      "value": 40000
+    },
+    {
+      "key": "uniqueSpans",
+      "label": "Unique spans persisted",
+      "value": 40000
+    },
+    {
+      "key": "spansPerSecond",
+      "label": "Unique spans per load second",
+      "value": 1999.9027247314687
+    },
+    {
+      "key": "spansPerHour",
+      "label": "Hourly equivalent",
+      "value": 7199649.809033287
+    },
+    {
+      "key": "drainStatus",
+      "label": "Drain status",
+      "value": "Settled"
+    },
+    {
+      "key": "missingSpans",
+      "label": "Missing span IDs",
+      "value": 0
+    },
+    {
+      "key": "unexpectedSpans",
+      "label": "Unexpected span IDs",
+      "value": 0
+    },
+    {
+      "key": "duplicates",
+      "label": "Extra rows visible before merges",
+      "value": 0
+    },
+    {
+      "key": "duplicateRate",
+      "label": "Visible duplicate row fraction",
+      "value": 0,
+      "unit": "ratio"
+    },
+    {
+      "key": "uniquePersistenceRate",
+      "label": "Expected IDs persisted",
+      "value": 1,
+      "unit": "ratio"
+    },
+    {
+      "key": "maxConsumerLag",
+      "label": "Peak sampled Kafka lag",
+      "value": 225
+    },
+    {
+      "key": "peakQueue",
+      "label": "Peak sampled collector queue",
+      "value": 0
+    },
+    {
+      "key": "queueCapacity",
+      "label": "Collector queue capacity",
+      "value": 50000
+    },
+    {
+      "key": "peakCpuPercent",
+      "label": "Peak container CPU",
+      "value": 100.44,
+      "unit": "%"
+    },
+    {
+      "key": "peakMemoryMb",
+      "label": "Peak container memory",
+      "value": 498.2,
+      "unit": "MiB"
+    },
+    {
+      "key": "httpP95",
+      "label": "Load request p95",
+      "value": 0.9929000000011001,
+      "unit": "ms"
+    },
+    {
+      "key": "decodeP50Ms",
+      "label": "Span end to decode p50",
+      "value": 131,
+      "unit": "ms"
+    },
+    {
+      "key": "decodeP95Ms",
+      "label": "Span end to decode p95",
+      "value": 220,
+      "unit": "ms"
+    },
+    {
+      "key": "decodeP99Ms",
+      "label": "Span end to decode p99",
+      "value": 232,
+      "unit": "ms"
+    },
+    {
+      "key": "ingestionP50Seconds",
+      "label": "Recent acknowledged insert p50 estimate",
+      "value": 0.6447290821968301,
+      "unit": "s"
+    },
+    {
+      "key": "ingestionP99Seconds",
+      "label": "Recent acknowledged insert p99 estimate",
+      "value": 1.9310673943393828,
+      "unit": "s"
+    }
+  ],
+  "series": {
+    "keys": [
+      {
+        "key": "lag",
+        "label": "Kafka lag"
+      },
+      {
+        "key": "queue",
+        "label": "Collector queue"
+      }
+    ],
+    "points": [
+      {
+        "time": "2026-12-06T16:50:48.115Z",
+        "lag": 0,
+        "queue": 0
+      },
+      {
+        "time": "2026-12-06T16:50:55.708Z",
+        "lag": 18,
+        "queue": 0
+      },
+      {
+        "time": "2026-12-06T16:51:03.406Z",
+        "lag": 225,
+        "queue": 0
+      },
+      {
+        "time": "2026-12-06T16:51:11.114Z",
+        "lag": 0,
+        "queue": 0
+      },
+      {
+        "time": "2026-12-06T16:51:13.805Z",
+        "lag": 0,
+        "queue": 0
+      }
+    ]
+  },
+  "notes": [
+    "Synthetic OTLP only. This run does not exercise checkout or its SDKs.",
+    "Hourly equivalent uses the offered traffic interval. Persisted counts include the drain period.",
+    "Kafka lag is sampled from committed group offsets. Physical duplicates can disappear during background merges.",
+    "Shared counters can include traffic outside the run prefix. Per-run counts use exact span IDs."
+  ],
+  "schemaVersion": 1,
+  "startedAt": "2026-12-06T16:50:34.174Z",
+  "finishedAt": "2026-12-06T16:51:17.922Z",
+  "environment": {
+    "platform": "win32",
+    "node": "v26.14.0",
+    "cpus": 16,
+    "memoryBytes": 33405853696
+  },
+  "rawArtifacts": "raw/partitions-2026-12-06T16-50-34-174Z-9d971669e8f7c38d"
+}

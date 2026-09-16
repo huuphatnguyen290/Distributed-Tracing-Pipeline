@@ -1,0 +1,39 @@
+{
+  "benchmark": "D",
+  "title": "ClickHouse analytical queries",
+  "config": {
+    "sizes": [
+      5000000
+    ],
+    "repeats": 4,
+    "clearCaches": true,
+    "source": "synthetic rows"
+  },
+  "summary": [
+    {
+      "key": "queryP95Ms",
+      "label": "Slowest warm query p95 across cases",
+      "value": 6112.99549999999,
+      "unit": "ms"
+    },
+    {
+      "key": "largestDataset",
+      "label": "Largest dataset",
+      "value": 5000000,
+      "unit": "spans"
+    }
+  ],
+  "notes": [
+    "Cache-cleared tests flush ClickHouse caches only; operating-system caches can remain warm. First-run timings do not imply a cold cache."
+  ],
+  "schemaVersion": 1,
+  "startedAt": "2026-12-06T16:42:40.847Z",
+  "finishedAt": "2026-12-06T16:45:04.565Z",
+  "environment": {
+    "platform": "win32",
+    "node": "v26.14.0",
+    "cpus": 16,
+    "memoryBytes": 33405853696
+  },
+  "rawArtifacts": "raw/queries-2026-12-06T16-42-40-847Z-596320ec4036a20d"
+}

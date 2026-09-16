@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 3s
+
+scrape_configs:
+  - job_name: business-services
+    static_configs:
+      - targets:
+          [api-gateway:3000, order-service:3001, inventory-service:3002, payment-service:3003]
+  - job_name: collector
+    static_configs:
+      - targets: [otel-collector:8888]
+  - job_name: consumer
+    dns_sd_configs:
+      - names: [span-consumer]
+        type: A
+        port: 4100
+        refresh_interval: 5s
+  - job_name: clickhouse
+    static_configs:
+      - targets: [clickhouse:9363]
+  - job_name: alerting
+    static_configs:
+      - targets: [slo-engine:4200, alert-service:4300]

@@ -1,5 +1,5 @@
 import type { ClickHouseClient } from '@clickhouse/client';
-import { TIMEOUT_CONDITION, rangeParams, select } from './query.js';
+import { TIMEOUT_CONDITION, isoTime, rangeParams, select } from './query.js';
 import type { TimeRange } from './query.js';
 
 /**
@@ -86,7 +86,7 @@ const AGGREGATES = `
   avg(duration_ns) AS avg_ns,
   quantilesExact(0.5, 0.9, 0.95, 0.99)(duration_ns) AS q,
   max(duration_ns) AS max_ns,
-  max(end_time) AS last_seen`;
+  toDateTime64(max(end_time), 3) AS last_seen`;
 
 function toMetrics(row: RedRow, seconds: number): RedMetrics {
   const requests = Number(row.requests);
@@ -115,7 +115,7 @@ function toMetrics(row: RedRow, seconds: number): RedMetrics {
     p95Ms: ms(row.q[2]),
     p99Ms: ms(row.q[3]),
     maxMs: ms(row.max_ns),
-    lastSeen: requests === 0 ? null : row.last_seen,
+    lastSeen: requests === 0 ? null : isoTime(row.last_seen),
   };
 }
 

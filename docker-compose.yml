@@ -170,9 +170,9 @@ services:
       CLICKHOUSE_USER: ${CLICKHOUSE_USER:-tracepulse}
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-tracepulse}
       SLO_CONFIG_PATH: /config/slo-rules.yaml
-      DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:5173}
+      DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:8080}
     volumes:
-      - ./configs/slo-rules.yaml:/config/slo-rules.yaml:ro
+      - ${SLO_RULES_FILE:-./configs/slo-rules.yaml}:/config/slo-rules.yaml:ro
     depends_on:
       kafka-init: { condition: service_completed_successfully }
       clickhouse-migrate: { condition: service_completed_successfully }
@@ -202,6 +202,58 @@ services:
       kafka-init: { condition: service_completed_successfully }
       clickhouse-migrate: { condition: service_completed_successfully }
     healthcheck: *healthcheck
+
+  # Read API for the dashboard; also proxies acknowledgements and demo controls.
+  observability-api:
+    <<: *node-service
+    build:
+      <<: *build
+      args: { APP: observability-api }
+    image: tracepulse/observability-api:dev
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      PORT: 4000
+      API_TOKEN: ${API_TOKEN:-}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-local-dev-admin-token-change-me}
+      # Local stack only: fault injection and traffic from the dashboard.
+      DEMO_CONTROLS_ENABLED: ${DEMO_CONTROLS_ENABLED:-true}
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_DATABASE: ${CLICKHOUSE_DATABASE:-tracepulse}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-tracepulse}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-tracepulse}
+      SERVICE_ADMIN_URLS: api-gateway=http://api-gateway:3000,order-service=http://order-service:3001,inventory-service=http://inventory-service:3002,payment-service=http://payment-service:3003
+      GATEWAY_URL: http://api-gateway:3000
+      SLO_ENGINE_URL: http://slo-engine:4200
+      SPAN_CONSUMER_URLS: http://span-consumer:4100
+      ALERT_SERVICE_URL: http://alert-service:4300
+      COLLECTOR_METRICS_URL: http://otel-collector:8888/metrics
+      BENCHMARK_RESULTS_DIR: /benchmarks
+    volumes:
+      - ./benchmarks/results:/benchmarks:ro
+    depends_on:
+      clickhouse-migrate: { condition: service_completed_successfully }
+    ports:
+      - '127.0.0.1:4000:4000'
+    healthcheck: *healthcheck
+
+  # TracePulse dashboard: static build behind nginx, proxying /api.
+  dashboard:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/dashboard.Dockerfile
+    image: tracepulse/dashboard:dev
+    restart: unless-stopped
+    environment:
+      API_UPSTREAM: http://observability-api:4000
+    depends_on:
+      observability-api: { condition: service_healthy }
+    ports:
+      - '127.0.0.1:8080:8080'
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:8080/healthz > /dev/null || exit 1']
+      interval: 10s
+      timeout: 3s
+      retries: 10
 
   # Local notification destination: records when each alert actually arrived.
   webhook-receiver:
@@ -311,8 +363,37 @@ services:
       - '127.0.0.1:3000:3000'
     healthcheck: *healthcheck
 
+  prometheus:
+    image: prom/prometheus:v3.5.5
+    profiles: [monitoring]
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=3d
+      - --storage.tsdb.retention.size=1GB
+    volumes:
+      - ./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports: ['127.0.0.1:9090:9090']
+
+  grafana:
+    image: grafana/grafana:12.4.0
+    profiles: [monitoring]
+    restart: unless-stopped
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-tracepulse-local}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./infrastructure/monitoring/grafana-prometheus.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+    depends_on: [prometheus]
+    ports: ['127.0.0.1:3005:3000']
+
 volumes:
   webhook-receipts:
   kafka-data:
   otelcol-queue:
   clickhouse-data:
+  prometheus-data:
+  grafana-data:
