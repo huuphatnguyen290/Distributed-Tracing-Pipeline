@@ -33,7 +33,7 @@ jobs:
           docker compose -f docker-compose.yml -f docker-compose.benchmark.yml -f docker-compose.audit.yml config --quiet
           docker compose -f docker-compose.yml -f docker-compose.benchmark.yml -f docker-compose.chaos.yml -f docker-compose.audit.yml config --quiet
   end-to-end:
-    # Ubuntu 24.04 is supported by the pinned Playwright release.
+    # Use the Edge installation included in the Ubuntu 24.04 runner image.
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
@@ -53,13 +53,18 @@ jobs:
       - run: pnpm build
       - name: Start services
         run: docker compose up --build --wait --wait-timeout 240
-      - name: Verify propagated spans and capture the live waterfall
+      - name: Verify propagated spans
         run: |
           mkdir -p tests/artifacts
           trace_id="$(node scripts/dist/smoke.js)"
           printf '%s\n' "$trace_id" > tests/artifacts/trace-id.txt
-          pnpm dlx playwright@1.59.1 install --with-deps chromium
-          pnpm dlx playwright@1.59.1 screenshot --viewport-size '1440,1000' --wait-for-selector '.wf-service:text-is("payment-service")' "http://localhost:8080/traces/$trace_id" tests/artifacts/waterfall.png
+      - name: Capture the live waterfall
+        timeout-minutes: 2
+        run: |
+          trace_id="$(cat tests/artifacts/trace-id.txt)"
+          pnpm dlx playwright@1.59.1 screenshot --channel msedge --timeout 30000 \
+            --viewport-size '1440,1000' --wait-for-selector '.wf-service >> text=/^payment-service$/' \
+            "http://localhost:8080/traces/$trace_id" tests/artifacts/waterfall.png
       - name: Verify replication and continue ingesting with one broker down
         run: |
           kafka_cli() {
