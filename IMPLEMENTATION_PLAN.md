@@ -88,7 +88,8 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` don
 - [x] Span-loss reconciliation implemented and verified on live audited checkout traffic.
 
 ### Phase 12 — Production readiness
-- [!] GitHub Actions CI added with container integration, replicated failover, waterfall screenshot, and alert recovery checks. Hosted execution is pending.
+- [x] [GitHub Actions passed](https://github.com/huuphatnguyen290/Distributed-Tracing-Pipeline/actions/runs/47669859104), including container integration, replicated failover, a live waterfall screenshot, and alert recovery.
+- [x] `pnpm audit --prod` reported no known production dependency advisories. The full audit reported four moderate advisories in the Testcontainers development dependency chain.
 - [x] Documentation and learning guide
 - [x] Measured results recorded, including missed targets and the original raw evidence
 
