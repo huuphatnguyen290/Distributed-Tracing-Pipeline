@@ -13,7 +13,10 @@ export function createSeededRandom(seed: number): () => number {
   };
 }
 
-export function pickWeighted<T>(items: ReadonlyArray<{ value: T; weight: number }>, random: () => number): T {
+export function pickWeighted<T>(
+  items: ReadonlyArray<{ value: T; weight: number }>,
+  random: () => number,
+): T {
   const total = items.reduce((sum, item) => sum + item.weight, 0);
   let roll = random() * total;
   for (const item of items) {

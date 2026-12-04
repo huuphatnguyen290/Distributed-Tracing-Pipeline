@@ -50,6 +50,9 @@ export const csvList = (defaultValue: string) =>
         .filter(Boolean),
     );
 
-export const port = (defaultValue: number) => z.coerce.number().int().min(1).max(65535).default(defaultValue);
+export const port = (defaultValue: number) =>
+  z.coerce.number().int().min(1).max(65535).default(defaultValue);
 
-export const logLevel = z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info');
+export const logLevel = z
+  .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+  .default('info');
