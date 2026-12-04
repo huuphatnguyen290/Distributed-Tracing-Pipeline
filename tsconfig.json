@@ -12,6 +12,9 @@
     },
     {
       "path": "apps/inventory-service"
+    },
+    {
+      "path": "apps/payment-service"
     }
   ]
 }

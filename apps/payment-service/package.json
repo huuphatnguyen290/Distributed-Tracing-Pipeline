@@ -1,0 +1,19 @@
+{
+  "name": "@tracepulse/payment-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "./dist/main.js",
+  "scripts": {
+    "build": "tsc -b",
+    "start": "node dist/main.js",
+    "dev": "tsx watch --conditions=tracepulse-source src/main.ts"
+  },
+  "dependencies": {
+    "@tracepulse/configuration": "workspace:*",
+    "@tracepulse/service-runtime": "workspace:*",
+    "@tracepulse/shared": "workspace:*",
+    "fastify": "^5.12.8",
+    "zod": "^4.6.7"
+  }
+}
