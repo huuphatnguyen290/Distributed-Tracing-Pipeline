@@ -1,0 +1,24 @@
+{
+  "name": "tracepulse-distributed-tracing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Distributed tracing pipeline: OpenTelemetry -> Kafka -> ClickHouse with SLO burn-rate alerting",
+  "license": "MIT",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "clean": "tsc -b --clean",
+    "typecheck": "tsc -b --pretty",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run --project unit",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:watch": "vitest --project unit"
+  },
+  "devDependencies": {}
+}
