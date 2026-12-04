@@ -1,0 +1,23 @@
+{
+  "name": "@tracepulse/span-schema",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "tracepulse-source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@tracepulse/shared": "workspace:*",
+    "long": "^5.3.2",
+    "protobufjs": "^8.8.1"
+  }
+}
