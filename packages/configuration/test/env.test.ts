@@ -12,7 +12,10 @@ describe('loadEnv', () => {
   });
 
   it('coerces numbers and booleans', () => {
-    const env = loadEnv(telemetryEnvSchema, { OTEL_ENABLED: 'false', OTEL_TRACES_SAMPLER_ARG: '0.25' });
+    const env = loadEnv(telemetryEnvSchema, {
+      OTEL_ENABLED: 'false',
+      OTEL_TRACES_SAMPLER_ARG: '0.25',
+    });
     expect(env.OTEL_ENABLED).toBe(false);
     expect(env.OTEL_TRACES_SAMPLER_ARG).toBe(0.25);
   });
