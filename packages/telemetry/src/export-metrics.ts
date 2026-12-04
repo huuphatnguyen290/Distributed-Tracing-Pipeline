@@ -5,7 +5,6 @@ import type { ExportResult } from '@opentelemetry/core';
 import type { ReadableSpan, Span, SpanExporter, SpanProcessor } from '@opentelemetry/sdk-trace';
 import { Counter, Gauge, Histogram } from 'prom-client';
 import { metricsRegistry } from '@tracepulse/shared';
-import type { Logger } from '@tracepulse/shared';
 
 /**
  * SDK-side pipeline accounting. These counters distinguish spans that were
@@ -95,15 +94,24 @@ const DROPPED_PATTERN = /Dropped (\d+) spans because maxQueueSize reached/;
 
 /**
  * The BatchSpanProcessor only reports queue overflow through the diag logger,
- * so we parse that message into a counter and forward everything to pino.
+ * so we parse that message into a counter and log everything as JSON lines.
  */
-export function installDiagLogger(logger: Logger): void {
+export function installDiagLogger(service: string): void {
+  // Plain JSON lines: pino must not be loaded before the SDK has started.
   const forward =
-    (level: 'error' | 'warn' | 'info' | 'debug') =>
+    (level: 'error' | 'warn' | 'info') =>
     (message: string, ...args: unknown[]) => {
       const match = DROPPED_PATTERN.exec(message);
       if (match) sdkMetrics.dropped.inc(Number(match[1]));
-      logger[level]({ component: 'otel', args: args.length ? args : undefined }, message);
+      const line = {
+        level,
+        time: new Date().toISOString(),
+        service,
+        component: 'otel',
+        msg: message,
+        ...(args.length > 0 && { args: args.map(String) }),
+      };
+      process.stderr.write(`${JSON.stringify(line)}\n`);
     };
   const diagLogger: DiagLogger = {
     error: forward('error'),
