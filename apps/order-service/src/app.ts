@@ -44,12 +44,10 @@ export function buildOrderApp(options: OrderAppOptions): { service: Service; sto
   service.app.post('/orders', async (request, reply) => {
     const parsed = createOrderBody.safeParse(request.body);
     if (!parsed.success) {
-      return reply
-        .code(400)
-        .send({
-          error: 'invalid_request',
-          fields: parsed.error.issues.map((i) => i.path.join('.')),
-        });
+      return reply.code(400).send({
+        error: 'invalid_request',
+        fields: parsed.error.issues.map((i) => i.path.join('.')),
+      });
     }
     const result = await runCheckout(parsed.data, deps);
     return reply.code(result.statusCode).send(result.order);
