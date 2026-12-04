@@ -27,6 +27,9 @@
     },
     {
       "path": "packages/span-schema"
+    },
+    {
+      "path": "packages/clickhouse-client"
     }
   ]
 }
