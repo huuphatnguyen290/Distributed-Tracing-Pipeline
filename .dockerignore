@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+.git
+.env
+benchmarks/results
+tests/artifacts
+work.md
+IMPLEMENTATION_PLAN.md
