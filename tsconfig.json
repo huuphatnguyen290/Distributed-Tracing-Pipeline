@@ -21,6 +21,9 @@
     },
     {
       "path": "apps/api-gateway"
+    },
+    {
+      "path": "packages/telemetry"
     }
   ]
 }
