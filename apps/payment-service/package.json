@@ -10,9 +10,11 @@
     "dev": "tsx watch --conditions=tracepulse-source src/main.ts"
   },
   "dependencies": {
+    "@opentelemetry/api": "^1.10.0",
     "@tracepulse/configuration": "workspace:*",
     "@tracepulse/service-runtime": "workspace:*",
     "@tracepulse/shared": "workspace:*",
+    "@tracepulse/telemetry": "workspace:*",
     "fastify": "^5.12.8",
     "zod": "^4.6.7"
   }

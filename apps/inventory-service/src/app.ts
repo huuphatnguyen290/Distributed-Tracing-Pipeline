@@ -1,5 +1,7 @@
+import { trace } from '@opentelemetry/api';
 import { z } from 'zod';
 import { sleep } from '@tracepulse/shared';
+import { withSpan } from '@tracepulse/telemetry';
 import { createService } from '@tracepulse/service-runtime';
 import type { Service, ServiceOptions } from '@tracepulse/service-runtime';
 import { InsufficientStockError, InventoryStore, UnknownSkuError } from './inventory-store.js';
@@ -33,17 +35,35 @@ export function buildInventoryApp(options: InventoryAppOptions): {
   const random = options.random ?? Math.random;
   const { app } = service;
 
-  const simulateDbRoundTrip = async () => {
-    const jitter = options.dbLatencyJitterMs ? (random() * 2 - 1) * options.dbLatencyJitterMs : 0;
-    const delay = Math.max(0, Math.round(options.dbLatencyMs + jitter));
-    if (delay > 0) await sleep(delay);
-  };
+  /**
+   * Simulated storage round trip, traced like a database call so traces show
+   * where inventory time goes.
+   */
+  const simulateDbRoundTrip = (operation: 'SELECT' | 'UPDATE', spanName: string, sku?: string) =>
+    withSpan(
+      spanName,
+      {
+        attributes: {
+          'db.system.name': 'other_sql',
+          'db.namespace': 'inventory',
+          'db.operation.name': operation,
+          ...(sku && { 'inventory.sku': sku }),
+        },
+      },
+      async () => {
+        const jitter = options.dbLatencyJitterMs
+          ? (random() * 2 - 1) * options.dbLatencyJitterMs
+          : 0;
+        const delay = Math.max(0, Math.round(options.dbLatencyMs + jitter));
+        if (delay > 0) await sleep(delay);
+      },
+    );
 
   /** Look up every requested SKU concurrently, the way a real store would fan out reads. */
   const lookupStock = async (skus: string[]) =>
     Promise.all(
       skus.map(async (sku) => {
-        await simulateDbRoundTrip();
+        await simulateDbRoundTrip('SELECT', 'inventory.lookup', sku);
         return { sku, available: store.available(sku) };
       }),
     );
@@ -70,19 +90,32 @@ export function buildInventoryApp(options: InventoryAppOptions): {
     }
 
     try {
-      await lookupStock([...new Set(items.map((i) => i.sku))]);
+      await withSpan(
+        'inventory.check-availability',
+        { attributes: { 'inventory.line_count': items.length } },
+        () => lookupStock([...new Set(items.map((i) => i.sku))]),
+      );
       if (options.shortageRate > 0 && random() < options.shortageRate) {
         const sku = items[0]!.sku;
         throw new InsufficientStockError(sku, items[0]!.quantity, 0);
       }
-      await simulateDbRoundTrip();
-      const reservation = store.reserve(reservationId, items);
+      const reservation = await withSpan('inventory.reserve', {}, async (span) => {
+        await simulateDbRoundTrip('UPDATE', 'inventory.write-reservation');
+        const created = store.reserve(reservationId, items);
+        span.setAttribute(
+          'inventory.units_reserved',
+          created.lines.reduce((n, l) => n + l.quantity, 0),
+        );
+        return created;
+      });
       return reply.code(201).send(reservation);
     } catch (error) {
       if (error instanceof UnknownSkuError) {
         return reply.code(422).send({ error: 'unknown_sku', sku: error.sku });
       }
       if (error instanceof InsufficientStockError) {
+        // A shortage is a business outcome, not a service failure.
+        trace.getActiveSpan()?.setAttribute('inventory.outcome', 'insufficient_stock');
         return reply
           .code(409)
           .send({ error: 'insufficient_stock', sku: error.sku, available: error.available });
@@ -94,7 +127,7 @@ export function buildInventoryApp(options: InventoryAppOptions): {
   app.post<{ Params: { id: string } }>(
     '/inventory/reservations/:id/commit',
     async (request, reply) => {
-      await simulateDbRoundTrip();
+      await simulateDbRoundTrip('UPDATE', 'inventory.commit-reservation');
       const reservation = store.commit(request.params.id);
       if (!reservation) return reply.code(404).send({ error: 'reservation_not_found' });
       if (reservation.status !== 'committed') {
@@ -107,7 +140,7 @@ export function buildInventoryApp(options: InventoryAppOptions): {
   app.post<{ Params: { id: string } }>(
     '/inventory/reservations/:id/release',
     async (request, reply) => {
-      await simulateDbRoundTrip();
+      await simulateDbRoundTrip('UPDATE', 'inventory.release-reservation');
       const reservation = store.release(request.params.id);
       if (!reservation) return reply.code(404).send({ error: 'reservation_not_found' });
       return reservation;

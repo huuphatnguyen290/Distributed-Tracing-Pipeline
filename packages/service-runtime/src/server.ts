@@ -1,10 +1,12 @@
 import { timingSafeEqual } from 'node:crypto';
 import Fastify, { LogController } from 'fastify';
 import type { FastifyBaseLogger, FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { trace } from '@opentelemetry/api';
 import { z } from 'zod';
-import { createLogger, sleep } from '@tracepulse/shared';
+import { createLogger, metricsRegistry, registerDefaultMetrics, sleep } from '@tracepulse/shared';
 import type { Logger } from '@tracepulse/shared';
 import { FaultRegistry, faultInputSchema } from './faults.js';
+import { httpMetrics } from './metrics.js';
 
 /** Routes that fault injection must never touch. */
 const CONTROL_PLANE_PREFIXES = ['/health', '/ready', '/metrics', '/admin'];
@@ -43,6 +45,7 @@ export function createService(options: ServiceOptions): Service {
   const faults = options.faults ?? new FaultRegistry();
   const shutdownHooks: Array<() => Promise<void>> = [];
   let shuttingDown = false;
+  registerDefaultMetrics({ service: options.name });
 
   const app = Fastify({
     loggerInstance: logger as FastifyBaseLogger,
@@ -54,6 +57,16 @@ export function createService(options: ServiceOptions): Service {
 
   app.addHook('onResponse', async (request, reply) => {
     if (isControlPlane(request.url)) return;
+    const route = request.routeOptions.url ?? 'unmatched';
+    httpMetrics.requests.inc({
+      method: request.method,
+      route,
+      status_code: String(reply.statusCode),
+    });
+    httpMetrics.duration.observe(
+      { method: request.method, route, status_class: `${Math.floor(reply.statusCode / 100)}xx` },
+      reply.elapsedTime / 1000,
+    );
     const level = reply.statusCode >= 500 ? 'warn' : 'debug';
     request.log[level](
       {
@@ -70,6 +83,11 @@ export function createService(options: ServiceOptions): Service {
     if (isControlPlane(request.url)) return;
     const decision = faults.decide(request.url);
     if (decision.action === 'none') return;
+    const kind =
+      decision.action === 'delay' ? 'latency' : decision.action === 'hang' ? 'timeout' : 'error';
+    httpMetrics.faultsInjected.inc({ kind });
+    // Make injected faults visible on the request's trace.
+    trace.getActiveSpan()?.setAttributes({ 'fault.injected': true, 'fault.kind': kind });
     if (decision.delayMs > 0) await sleep(decision.delayMs);
     if (decision.action === 'fail') {
       request.log.debug({ faultId: decision.faultId }, 'injected failure');
@@ -97,6 +115,11 @@ export function createService(options: ServiceOptions): Service {
       });
     },
   );
+
+  app.get('/metrics', async (_request, reply) => {
+    reply.header('content-type', metricsRegistry.contentType);
+    return metricsRegistry.metrics();
+  });
 
   app.get('/health', async () => ({
     status: 'ok',
