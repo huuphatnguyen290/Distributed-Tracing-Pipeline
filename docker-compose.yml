@@ -1,0 +1,181 @@
+# Lightweight development stack: one Kafka broker, single replicas, small
+# resource limits. Ports bind to 127.0.0.1 so nothing is exposed beyond this
+# machine. See docker-compose.benchmark.yml for the replicated cluster.
+name: tracepulse
+
+x-node-service: &node-service
+  restart: unless-stopped
+  init: true
+  stop_grace_period: 15s
+  deploy:
+    resources:
+      limits:
+        cpus: '${SERVICE_CPUS:-1.0}'
+        memory: ${SERVICE_MEMORY:-256M}
+
+x-node-env: &node-env
+  DEPLOYMENT_ENVIRONMENT: ${DEPLOYMENT_ENVIRONMENT:-local}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  ADMIN_TOKEN: ${ADMIN_TOKEN:-local-dev-admin-token-change-me}
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  OTEL_TRACES_SAMPLER: ${OTEL_TRACES_SAMPLER:-parentbased_always_on}
+  OTEL_TRACES_SAMPLER_ARG: ${OTEL_TRACES_SAMPLER_ARG:-1}
+
+x-build: &build
+  context: .
+  dockerfile: infrastructure/docker/node-service.Dockerfile
+
+x-healthcheck: &healthcheck
+  test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:$${PORT}/health > /dev/null || exit 1']
+  interval: 5s
+  timeout: 3s
+  retries: 20
+
+services:
+  kafka:
+    image: apache/kafka:4.4.0
+    restart: unless-stopped
+    environment:
+      CLUSTER_ID: tracepulse-dev-cluster-01
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:9094
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    ports:
+      - '127.0.0.1:9094:9094'
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          '/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1',
+        ]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+  kafka-init:
+    image: apache/kafka:4.4.0
+    depends_on:
+      kafka:
+        condition: service_healthy
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      TOPIC_REPLICATION_FACTOR: 1
+      TOPIC_MIN_ISR: 1
+      TRACE_TOPIC_PARTITIONS: ${TRACE_TOPIC_PARTITIONS:-6}
+    volumes:
+      - ./infrastructure/kafka/create-topics.sh:/create-topics.sh:ro
+    entrypoint: ['bash', '/create-topics.sh']
+    restart: 'no'
+
+  # The collector image runs as uid 10001; give it ownership of its queue volume.
+  otelcol-volume-init:
+    image: busybox:1.37
+    command: ['chown', '10001:10001', '/var/lib/otelcol/queue']
+    volumes:
+      - otelcol-queue:/var/lib/otelcol/queue
+    restart: 'no'
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.166.0
+    command: ['--config=/etc/otelcol/config.yaml']
+    restart: unless-stopped
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      otelcol-volume-init:
+        condition: service_completed_successfully
+    environment:
+      KAFKA_BROKERS: kafka:9092
+      OTELCOL_MEMORY_LIMIT_MIB: 400
+      OTELCOL_QUEUE_SIZE: 50000
+    volumes:
+      - ./infrastructure/otel-collector/config.yaml:/etc/otelcol/config.yaml:ro
+      - otelcol-queue:/var/lib/otelcol/queue
+    ports:
+      - '127.0.0.1:4317:4317'
+      - '127.0.0.1:4318:4318'
+      - '127.0.0.1:8888:8888'
+      - '127.0.0.1:13133:13133'
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  payment-service:
+    <<: *node-service
+    build:
+      <<: *build
+      args: { APP: payment-service }
+    image: tracepulse/payment-service:dev
+    environment:
+      <<: *node-env
+      PORT: 3003
+      PROVIDER_LATENCY_MS: ${PAYMENT_PROVIDER_LATENCY_MS:-45}
+      PROVIDER_FAILURE_RATE: ${PAYMENT_PROVIDER_FAILURE_RATE:-0}
+    healthcheck: *healthcheck
+
+  inventory-service:
+    <<: *node-service
+    build:
+      <<: *build
+      args: { APP: inventory-service }
+    image: tracepulse/inventory-service:dev
+    environment:
+      <<: *node-env
+      PORT: 3002
+      DB_LATENCY_MS: ${INVENTORY_DB_LATENCY_MS:-8}
+      SHORTAGE_RATE: ${INVENTORY_SHORTAGE_RATE:-0}
+    healthcheck: *healthcheck
+
+  order-service:
+    <<: *node-service
+    build:
+      <<: *build
+      args: { APP: order-service }
+    image: tracepulse/order-service:dev
+    environment:
+      <<: *node-env
+      PORT: 3001
+      INVENTORY_SERVICE_URL: http://inventory-service:3002
+      PAYMENT_SERVICE_URL: http://payment-service:3003
+    depends_on:
+      inventory-service: { condition: service_healthy }
+      payment-service: { condition: service_healthy }
+    healthcheck: *healthcheck
+
+  api-gateway:
+    <<: *node-service
+    build:
+      <<: *build
+      args: { APP: api-gateway }
+    image: tracepulse/api-gateway:dev
+    environment:
+      <<: *node-env
+      PORT: 3000
+      ORDER_SERVICE_URL: http://order-service:3001
+    depends_on:
+      order-service: { condition: service_healthy }
+    ports:
+      - '127.0.0.1:3000:3000'
+    healthcheck: *healthcheck
+
+volumes:
+  kafka-data:
+  otelcol-queue:
