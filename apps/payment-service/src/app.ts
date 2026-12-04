@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { createService } from '@tracepulse/service-runtime';
+import { markSpanFailed, SpanKind, withSpan } from '@tracepulse/telemetry';
 import type { Service, ServiceOptions } from '@tracepulse/service-runtime';
 import { SimulatedPaymentProvider } from './provider.js';
 import type { ProviderOptions } from './provider.js';
@@ -62,7 +63,43 @@ export function buildPaymentApp(options: PaymentAppOptions): Service {
       return reply.code(existing.status === 'approved' ? 200 : 402).send(existing);
     }
 
-    const result = await provider.authorize(body);
+    const result = await withSpan(
+      'payment.authorize',
+      {
+        attributes: {
+          'payment.provider': 'simulator',
+          'payment.currency': body.currency,
+          'payment.amount_cents': body.amountCents,
+        },
+      },
+      async (span) => {
+        // The call to the (simulated) card processor is an outbound dependency.
+        const outcome = await withSpan(
+          'payment-provider.authorize',
+          {
+            kind: SpanKind.CLIENT,
+            attributes: {
+              'peer.service': 'payment-simulator',
+              'server.address': 'simulator.local',
+            },
+          },
+          async (providerSpan) => {
+            const r = await provider.authorize(body);
+            providerSpan.setAttribute('payment.outcome', r.outcome);
+            if (r.outcome === 'provider_error') markSpanFailed(providerSpan, 'provider_error');
+            if (r.outcome === 'provider_timeout') markSpanFailed(providerSpan, 'timeout');
+            return r;
+          },
+        );
+        span.setAttribute('payment.outcome', outcome.outcome);
+        if (outcome.outcome === 'declined')
+          span.setAttribute('payment.decline_reason', outcome.reason);
+        if (outcome.outcome === 'provider_error' || outcome.outcome === 'provider_timeout') {
+          markSpanFailed(span, outcome.outcome);
+        }
+        return outcome;
+      },
+    );
     switch (result.outcome) {
       case 'provider_timeout':
         return reply.code(504).send({ error: 'payment_provider_timeout' });

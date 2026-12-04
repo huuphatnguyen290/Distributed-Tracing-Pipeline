@@ -6,8 +6,17 @@
   },
   "include": ["src"],
   "references": [
-    { "path": "../../packages/shared" },
-    { "path": "../../packages/configuration" },
-    { "path": "../../packages/service-runtime" }
+    {
+      "path": "../../packages/shared"
+    },
+    {
+      "path": "../../packages/configuration"
+    },
+    {
+      "path": "../../packages/service-runtime"
+    },
+    {
+      "path": "../../packages/telemetry"
+    }
   ]
 }
