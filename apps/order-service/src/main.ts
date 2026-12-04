@@ -1,7 +1,9 @@
+import { telemetry } from './instrumentation.js';
 import { z } from 'zod';
 import { loadEnv, port, serviceEnvSchema } from '@tracepulse/configuration';
 import { applyBaseline, baselineEnvSchema, runService } from '@tracepulse/service-runtime';
 import { buildOrderApp } from './app.js';
+import { tracedStep } from './tracing.js';
 
 const env = loadEnv(
   serviceEnvSchema.extend(baselineEnvSchema.shape).extend({
@@ -37,9 +39,11 @@ const { service } = buildOrderApp({
     attempts: env.PAYMENT_RETRY_ATTEMPTS,
     ...retry,
   },
+  step: tracedStep,
 });
 
 applyBaseline(service.faults, env, '/orders');
+service.onShutdown(() => telemetry.shutdown());
 runService(service, env.PORT, env.HOST).catch((error: unknown) => {
   service.logger.fatal({ err: error }, 'failed to start');
   process.exit(1);

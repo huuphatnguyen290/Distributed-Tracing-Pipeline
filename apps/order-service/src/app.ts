@@ -1,3 +1,4 @@
+import { trace } from '@opentelemetry/api';
 import { createService, ServiceClient } from '@tracepulse/service-runtime';
 import type { Service, ServiceOptions } from '@tracepulse/service-runtime';
 import { runCheckout } from './checkout.js';
@@ -50,6 +51,11 @@ export function buildOrderApp(options: OrderAppOptions): { service: Service; sto
       });
     }
     const result = await runCheckout(parsed.data, deps);
+    trace.getActiveSpan()?.setAttributes({
+      'order.id': result.order.orderId,
+      'order.status': result.order.status,
+      ...(result.order.failureReason && { 'order.failure_reason': result.order.failureReason }),
+    });
     return reply.code(result.statusCode).send(result.order);
   });
 
