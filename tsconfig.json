@@ -9,6 +9,9 @@
     },
     {
       "path": "packages/service-runtime"
+    },
+    {
+      "path": "apps/inventory-service"
     }
   ]
 }
