@@ -39,6 +39,9 @@
     },
     {
       "path": "packages/slo-calculator"
+    },
+    {
+      "path": "packages/alert-rules"
     }
   ]
 }
