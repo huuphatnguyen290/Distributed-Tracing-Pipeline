@@ -22,10 +22,12 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@platformatic/kafka": "^2.20.0",
     "@testcontainers/clickhouse": "^12.2.2",
     "@testcontainers/kafka": "^12.2.2",
     "@tracepulse/clickhouse-client": "workspace:*",
     "@tracepulse/configuration": "workspace:*",
+    "@tracepulse/shared": "workspace:*",
     "@tracepulse/span-schema": "workspace:*",
     "@types/node": "^24.19.4",
     "eslint": "^10.16.0",
