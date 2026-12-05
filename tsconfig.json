@@ -30,6 +30,9 @@
     },
     {
       "path": "packages/clickhouse-client"
+    },
+    {
+      "path": "apps/span-consumer"
     }
   ]
 }
