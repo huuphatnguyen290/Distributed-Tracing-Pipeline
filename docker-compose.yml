@@ -109,6 +109,52 @@ services:
         limits:
           memory: ${CLICKHOUSE_MEMORY:-2G}
 
+  # One-shot: apply ClickHouse migrations before anything writes spans.
+  clickhouse-migrate:
+    build:
+      <<: *build
+      args: { APP: span-consumer }
+    image: tracepulse/span-consumer:dev
+    command: ['node', 'dist/migrate.js']
+    environment:
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_DATABASE: ${CLICKHOUSE_DATABASE:-tracepulse}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-tracepulse}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-tracepulse}
+      MIGRATIONS_DIR: /migrations
+    volumes:
+      - ./infrastructure/clickhouse/migrations:/migrations:ro
+    depends_on:
+      clickhouse: { condition: service_healthy }
+    restart: 'no'
+
+  span-consumer:
+    <<: *node-service
+    image: tracepulse/span-consumer:dev
+    environment:
+      DEPLOYMENT_ENVIRONMENT: ${DEPLOYMENT_ENVIRONMENT:-local}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      PORT: 4100
+      KAFKA_BROKERS: kafka:9092
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_DATABASE: ${CLICKHOUSE_DATABASE:-tracepulse}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-tracepulse}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-tracepulse}
+      CONSUMER_BATCH_SIZE: ${CONSUMER_BATCH_SIZE:-2000}
+      CONSUMER_MAX_BATCH_WAIT_MS: ${CONSUMER_MAX_BATCH_WAIT_MS:-1000}
+      CONSUMER_MAX_BUFFERED_SPANS: ${CONSUMER_MAX_BUFFERED_SPANS:-20000}
+    depends_on:
+      kafka-init: { condition: service_completed_successfully }
+      clickhouse-migrate: { condition: service_completed_successfully }
+    ports:
+      - '127.0.0.1:4100:4100'
+    healthcheck: *healthcheck
+    deploy:
+      resources:
+        limits:
+          cpus: '${SERVICE_CPUS:-1.0}'
+          memory: ${CONSUMER_MEMORY:-384M}
+
   # The collector image runs as uid 10001; give it ownership of its queue volume.
   otelcol-volume-init:
     image: busybox:1.37
