@@ -11,6 +11,7 @@ import {
   redSeries,
   redTotals,
   searchTraces,
+  storedSpanCounts,
   telemetryFreshness,
 } from '@tracepulse/clickhouse-client';
 import type { ClickHouseClient } from '@tracepulse/clickhouse-client';
@@ -35,6 +36,7 @@ export function createAnalytics(client: ClickHouseClient) {
     burnRate: (slo: string, range: Parameters<typeof burnRateHistory>[2], stepSeconds: number) =>
       burnRateHistory(client, slo, range, stepSeconds),
     freshness: () => telemetryFreshness(client, new Date()),
+    storedSpans: (range: Parameters<typeof storedSpanCounts>[1]) => storedSpanCounts(client, range),
     ping: async () => (await client.ping()).success,
   };
 }
