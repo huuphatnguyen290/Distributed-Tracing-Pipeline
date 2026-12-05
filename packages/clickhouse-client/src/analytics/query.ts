@@ -61,3 +61,6 @@ export async function select<T>(
 /** Spans counted as timeouts: client-side deadline errors or gateway timeouts. */
 export const TIMEOUT_CONDITION =
   "(error_type IN ('timeout', 'TimeoutError', 'AbortError', 'ETIMEDOUT', 'UND_ERR_HEADERS_TIMEOUT') OR http_status_code IN (408, 504))";
+
+/** ClickHouse DateTime64 text ('2026-01-01 10:00:00.000') to ISO 8601. */
+export const isoTime = (value: string): string => `${value.replace(' ', 'T')}Z`;
