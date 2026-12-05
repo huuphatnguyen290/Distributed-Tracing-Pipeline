@@ -203,6 +203,39 @@ services:
       clickhouse-migrate: { condition: service_completed_successfully }
     healthcheck: *healthcheck
 
+  # Read API for the dashboard; also proxies acknowledgements and demo controls.
+  observability-api:
+    <<: *node-service
+    build:
+      <<: *build
+      args: { APP: observability-api }
+    image: tracepulse/observability-api:dev
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      PORT: 4000
+      API_TOKEN: ${API_TOKEN:-}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-local-dev-admin-token-change-me}
+      # Local stack only: fault injection and traffic from the dashboard.
+      DEMO_CONTROLS_ENABLED: ${DEMO_CONTROLS_ENABLED:-true}
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_DATABASE: ${CLICKHOUSE_DATABASE:-tracepulse}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-tracepulse}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-tracepulse}
+      SERVICE_ADMIN_URLS: api-gateway=http://api-gateway:3000,order-service=http://order-service:3001,inventory-service=http://inventory-service:3002,payment-service=http://payment-service:3003
+      GATEWAY_URL: http://api-gateway:3000
+      SLO_ENGINE_URL: http://slo-engine:4200
+      SPAN_CONSUMER_URLS: http://span-consumer:4100
+      ALERT_SERVICE_URL: http://alert-service:4300
+      COLLECTOR_METRICS_URL: http://otel-collector:8888/metrics
+      BENCHMARK_RESULTS_DIR: /benchmarks
+    volumes:
+      - ./benchmarks/results:/benchmarks:ro
+    depends_on:
+      clickhouse-migrate: { condition: service_completed_successfully }
+    ports:
+      - '127.0.0.1:4000:4000'
+    healthcheck: *healthcheck
+
   # Local notification destination: records when each alert actually arrived.
   webhook-receiver:
     <<: *node-service
