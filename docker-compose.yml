@@ -155,6 +155,32 @@ services:
           cpus: '${SERVICE_CPUS:-1.0}'
           memory: ${CONSUMER_MEMORY:-384M}
 
+  slo-engine:
+    <<: *node-service
+    build:
+      <<: *build
+      args: { APP: slo-engine }
+    image: tracepulse/slo-engine:dev
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      PORT: 4200
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-local-dev-admin-token-change-me}
+      KAFKA_BROKERS: kafka:9092
+      CLICKHOUSE_URL: http://clickhouse:8123
+      CLICKHOUSE_DATABASE: ${CLICKHOUSE_DATABASE:-tracepulse}
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER:-tracepulse}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-tracepulse}
+      SLO_CONFIG_PATH: /config/slo-rules.yaml
+      DASHBOARD_URL: ${DASHBOARD_URL:-http://localhost:5173}
+    volumes:
+      - ./configs/slo-rules.yaml:/config/slo-rules.yaml:ro
+    depends_on:
+      kafka-init: { condition: service_completed_successfully }
+      clickhouse-migrate: { condition: service_completed_successfully }
+    ports:
+      - '127.0.0.1:4200:4200'
+    healthcheck: *healthcheck
+
   # The collector image runs as uid 10001; give it ownership of its queue volume.
   otelcol-volume-init:
     image: busybox:1.37

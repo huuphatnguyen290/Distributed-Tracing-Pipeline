@@ -6,13 +6,13 @@
 #   good = everything else, including 4xx business outcomes (e.g. unknown SKU)
 
 slos:
-  # System-wide checkout availability, measured at the gateway's external
-  # boundary: what a customer experiences.
+  # System-wide checkout availability, measured on the gateway's checkout
+  # route. The gateway is the only entry point, so these are exactly the
+  # requests customers sent.
   - name: checkout-availability
     description: Checkout requests that do not fail with a server error
     service: api-gateway
     route: /api/checkout
-    rootOnly: true
     type: availability
     objective: 0.999
     period: 30d
@@ -21,7 +21,6 @@ slos:
     description: Checkout requests completing within 300 ms
     service: api-gateway
     route: /api/checkout
-    rootOnly: true
     type: latency
     thresholdMs: 300
     objective: 0.99

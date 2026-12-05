@@ -23,8 +23,6 @@ export const sloSchema = z
     service: z.string().min(1).max(64),
     /** Restrict to one endpoint; omit for every request the service handles. */
     route: z.string().min(1).max(200).optional(),
-    /** Count only requests entering the system (the external boundary). */
-    rootOnly: z.boolean().default(false),
     type: z.enum(['availability', 'latency']),
     /** Target fraction of good requests, e.g. 0.999. */
     objective: z.number().gt(0.5).lt(1),
