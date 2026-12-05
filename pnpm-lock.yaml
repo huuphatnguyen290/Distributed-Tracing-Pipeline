@@ -209,6 +209,9 @@ importers:
       '@tracepulse/span-schema':
         specifier: workspace:*
         version: link:packages/span-schema
+      '@tracepulse/trace-reconstruction':
+        specifier: workspace:*
+        version: link:packages/trace-reconstruction
       '@types/node':
         specifier: ^24.19.4
         version: 24.19.4
