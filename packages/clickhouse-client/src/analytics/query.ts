@@ -63,4 +63,6 @@ export const TIMEOUT_CONDITION =
   "(error_type IN ('timeout', 'TimeoutError', 'AbortError', 'ETIMEDOUT', 'UND_ERR_HEADERS_TIMEOUT') OR http_status_code IN (408, 504))";
 
 /** ClickHouse DateTime64 text ('2026-01-01 10:00:00.000') to ISO 8601. */
-export const isoTime = (value: string): string => `${value.replace(' ', 'T')}Z`;
+export const isoTime = (value: string): string =>
+  // Keep milliseconds: DateTime64(9) text has nanoseconds, which Date does not hold.
+  `${value.replace(' ', 'T').replace(/(\.\d{3})\d+$/, '$1')}Z`;

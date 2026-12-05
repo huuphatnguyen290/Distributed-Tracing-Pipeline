@@ -1,5 +1,5 @@
 import type { ClickHouseClient } from '@clickhouse/client';
-import { rangeParams, select } from './query.js';
+import { isoTime, rangeParams, select } from './query.js';
 import type { TimeRange } from './query.js';
 
 export const TRACE_SORTS = ['start_time', 'duration', 'span_count'] as const;
@@ -142,7 +142,7 @@ export async function searchTraces(
     total: Number(totals[0]?.total ?? 0),
     traces: rows.map((r) => ({
       traceId: r.trace_id,
-      startTime: r.t_start,
+      startTime: isoTime(r.t_start),
       durationMs: Number(r.duration_ms),
       spanCount: Number(r.span_count),
       errorSpanCount: Number(r.error_span_count),
@@ -153,7 +153,7 @@ export async function searchTraces(
       rootStatus: r.t_root_status || null,
       rootHttpStatus: r.t_root_http_status || null,
       hasRoot: r.t_has_root === 1,
-      lastIngestedAt: r.t_last_ingested_at,
+      lastIngestedAt: isoTime(r.t_last_ingested_at),
     })),
   };
 }
